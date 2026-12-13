@@ -62,6 +62,12 @@ func run() -> void:
 			if capture and preview:
 				RenderingServer.force_draw()
 				root.get_texture().get_image().save_png("user://qa-hit%d.png"%tick)
+		# The offline writer advances audio only when another frame is sent.
+		# Drain the active loops in the last two blocks before ending capture.
+		if frame==90 and (tick>=93 or not two) and not Engine.get_write_movie_path().is_empty():
+			g.audio.set_process(false)
+			for player in g.audio.get_children():
+				player.stop()
 		await process_frame
 	if not car.wrecked:
 		push_error("Live impact failed")

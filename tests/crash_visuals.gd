@@ -76,6 +76,22 @@ func run() -> void:
 	check(car.wrecked and car._model.damage_model.debris.size()>8,"Live Jolt hit and breakup")
 	check(car._model.damage_model.fx._fire_left>0.0,"Post-crash fire")
 	wall.queue_free()
+	var total=car._model.damage_model
+	var history_size:int=g.history.size()
+	g.menu("photo")
+	var remaining:float=total.fx._fire_left
+	await frames(6)
+	check(total.fx._fire_left==remaining and g.free_cam.current,"Photo freezes fire")
+	g.menu("")
+	Input.action_press("accelerate")
+	await create_timer(6.3).timeout
+	check(car.rpm==0 and car.gear==0 and car.speed<1.0,"Held throttle on wreck")
+	check(total.fx._fire_left<=0. and total.fx._batches[total.fx.SMOKE].visible_instance_count>0,"Smoke after fire expires")
+	check(total.debris.size()>0,"Panels remain after fire")
+	Input.action_release("accelerate")
+	await create_timer(6.1).timeout
+	check(car.wrecked and total.debris.is_empty(),"Debris expires, damage remains")
+	check(g.history.size()==history_size and history_size>2,"Long inspection retains history")
 	Input.action_press("rewind")
 	await frames(9)
 	Input.action_release("rewind")

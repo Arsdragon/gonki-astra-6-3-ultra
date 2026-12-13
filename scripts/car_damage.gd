@@ -5,6 +5,7 @@ extends Node3D
 const METAL := preload("res://scripts/crush.gdshader")
 const GLASS := preload("res://scripts/cracked_glass.gdshader")
 const FX := preload("res://scripts/crash_fx.gd")
+const AXES := [Vector3.BACK,Vector3.FORWARD,Vector3.RIGHT,Vector3.LEFT,Vector3.DOWN]
 var car: RigidBody3D
 var view: Node3D
 var fx := FX.new()
@@ -14,6 +15,7 @@ var skins := {}
 var detached := {}
 var sources := {}
 var debris: Array[RigidBody3D] = []
+static var _requested_pipelines := false
 var _dirty := false
 var _pending: Array = []
 var _rng := RandomNumberGenerator.new()
@@ -33,6 +35,24 @@ func setup(model: Node3D, vehicle: RigidBody3D) -> void:
 	car.crashed.connect(_hit)
 	car.repaired.connect(_repair)
 	_repair()
+	if not _requested_pipelines and RenderingServer.get_current_rendering_method()=="forward_plus" and DisplayServer.get_name()!="headless":
+		_requested_pipelines=true
+		_prepare_pipelines()
+
+func _prepare_pipelines() -> void:
+	# Forward+ queues pipeline preparation when a mesh enters the scenario.
+	# Submit the two body shaders while the world loads. Layer zero is invisible
+	# to all cameras. Reuse the actual vertex layouts and release after startup.
+	for key in ["Body","Glass"]:
+		var mesh := MeshInstance3D.new()
+		mesh.layers = 0
+		mesh.mesh = parts[key].mesh
+		var mat := ShaderMaterial.new()
+		mat.shader = METAL if key=="Body" else GLASS
+		mat.set_shader_parameter("dimensions",car.spec.dimensions)
+		mesh.material_override = mat
+		add_child(mesh)
+		get_tree().create_timer(3.,false).timeout.connect(mesh.queue_free)
 
 func clear_effects() -> void:
 	for body in debris:
@@ -161,8 +181,22 @@ func _apply_skins() -> void:
 					skins[src] = mat
 				panel.set_surface_override_material(j,skins[src] if bent else src)
 	if bent:
+		var dents := PackedVector4Array()
+		var inward := PackedVector4Array()
+		dents.resize(5)
+		inward.resize(5)
+		var count := 0
+		for zone in 5:
+			var q: float = state.dents[zone].w
+			if q<.001: continue
+			var n: Vector3 = AXES[zone]
+			dents[count] = state.dents[zone]
+			inward[count] = Vector4(n.x,n.y,n.z,pow(q,.74))
+			count += 1
 		for mat: ShaderMaterial in skins.values():
-			mat.set_shader_parameter("dents",state.dents)
+			mat.set_shader_parameter("dents",dents)
+			mat.set_shader_parameter("inward",inward)
+			mat.set_shader_parameter("hit_count",count)
 			mat.set_shader_parameter("damage",state.damage)
 			mat.set_shader_parameter("wreck",float(car.wrecked))
 		sync_paint()

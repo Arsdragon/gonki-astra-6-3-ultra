@@ -199,7 +199,7 @@ def lid_panel(kind,ys):
             x=opening(y)
             xs=[-x,-.54*width(y),0,.54*width(y),x]
             row=[v((a,y,deckpoint(a,y))) for a in xs]
-            back=[v((a,y,deckpoint(a,y)-.018)) for a in xs]
+            back=[v((a,max(-L+.003,min(L-.003,y)),deckpoint(a,y)-.018)) for a in xs]
             if upper:
                 stitch(paint,upper,row)
                 stitch(black,back,lower)
@@ -212,7 +212,11 @@ def lid_panel(kind,ys):
 
     # Dark well and firewalls mask the wheels and passenger compartment.
     # Follow each station to keep even the short, steep noses enclosed.
-    a,b=ys[0],ys[-1]
+    # The closing wall must sit behind the end panel. Coplanar dark faces
+    # show through bright paint when the GPU quantises their common depth.
+    lo,hi=ys[0],ys[-1]
+    a,b=max(lo,-L+.046),min(hi,L-.046)
+    ys=[a]+[y for y in ys if a<y<b]+[b]
     base=max(floor+.045,min(deck(y) for y in ys)-.298)
     prev=None
     for y in ys:

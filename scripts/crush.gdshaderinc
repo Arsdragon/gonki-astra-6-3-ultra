@@ -1,6 +1,8 @@
 // The whole shell uses common coordinates from the GLB, including trim and
 // decals. Each hit concentrates around a contact point on one of five faces.
 uniform vec4 dents[5];
+uniform vec4 inward[5];
+uniform int hit_count;
 uniform vec3 dimensions;
 uniform float wreck;
 uniform float damage;
@@ -10,31 +12,29 @@ varying vec3 panel;
 vec4 fold(vec3 p) {
 	vec3 offset = vec3(0.0);
 	float strain = 0.0;
-	for (int i=0; i<5; i++) {
+	// Runtime count avoids compiling fifteen fully expanded dent functions
+	// for the three samples of the tangent plane. Only damaged faces are sent.
+	for (int i=0; i<hit_count; i++) {
 		float q = dents[i].w;
-		if (q<0.001) { continue; }
-		vec3 axis = (i==0) ? vec3(0,0,1) : ((i==1) ? vec3(0,0,-1) :
-			((i==2) ? vec3(1,0,0) : ((i==3) ? vec3(-1,0,0) : vec3(0,-1,0))));
+		vec3 axis = inward[i].xyz;
+		float endcap = abs(axis.z);
 		vec3 delta = p-dents[i].xyz;
 		float depth = dot(delta,axis);
 		vec3 run = delta-axis*depth;
 		float rib = dot(run,vec3(4.1,2.6,3.8));
 		run.y *= 1.32;
 		float r = length(run);
-		float breadth = (i<2 ? 0.78 : 0.92) + 1.02*q;
-		float reach = (i<2 ? 0.73 : 0.42) + (i<2 ? 0.94 : 0.52)*q;
+		float breadth = (0.92-0.14*endcap) + 1.02*q;
+		float reach = (0.42+0.31*endcap) + (0.52+0.42*endcap)*q;
 		float amount = (1.0-smoothstep(0.03,breadth,r)) *
 			(1.0-smoothstep(-0.13,reach,depth));
-		float c = amount*pow(q,0.74);
+		float c = amount*inward[i].w;
 		strain += c;
 		float buckle = sin(depth*14.0+rib)*0.76+sin(depth*27.0-rib*2.08)*0.24;
-		offset += c*axis*((i<2 ? 0.79 : 0.44) + 0.12*buckle);
-		if (i<4) {
-			offset.y += c*(0.09 + buckle*0.22 + 0.065*sin(rib*2.0));
-			offset.xz += c*axis.zx*(0.075*sin(17.0*p.y+rib));
-		} else {
-			offset.x += c*0.095*sin(8.0*p.z);
-		}
+		offset += c*axis*((0.44+0.35*endcap) + 0.12*buckle);
+		offset.y += (1.0+axis.y)*c*(0.09 + buckle*0.22 + 0.065*sin(rib*2.0));
+		offset.xz += c*axis.zx*(0.075*sin(17.0*p.y+rib));
+		offset.x -= axis.y*c*0.095*sin(8.0*p.z);
 	}
 	float roof = smoothstep(dimensions.y*0.46,dimensions.y,p.y);
 	float edge = smoothstep(dimensions.z*0.19,dimensions.z*0.52,abs(p.z));
