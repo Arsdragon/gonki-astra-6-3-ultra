@@ -27,3 +27,39 @@
 
 Разработка велась в Codex на GPT-6. Параллельные агенты унаследовали ту же модель и настройки. Выделялись задачи исследования и объектов окружения, моделирования машин, физики, ландшафта, трафика, подготовки Windows и звука, проверки интерфейса. Управление Blender MCP, интеграция, фестиваль, погода, навигация, интерфейс, упаковка и проверка результатов выполнялись в основной сессии. Время параллельных задач отдельно не прибавлялось. Метка ultracode перенесена из названия теста и не является измерением фактического режима Codex. Настройки усилий не менялись.
 
+## Claude Opus 5.5 Godot Forza Session Metrics
+
+Project: Godot 4.7 Forza-style open-world racing game (Ridgeway)
+Effort level under test: ultracode (label in the supplied brief, no effort changes)
+Run/session identifier: rw1
+Working-directory full path: /workspace/work/Ridgeway
+Start timestamp and timezone: 2026-12-13T11:33:43+03:00
+End timestamp and timezone: 2026-12-13T16:46:37+03:00
+Elapsed wall-clock time (HH:MM:SS): 05:12:54 (measured)
+Elapsed minutes: 312.90 (measured)
+Known pauses / resumed segments: last OS observation before interruption 2026-12-13T11:52:04+03:00, first OS observation after resume 2026-12-13T16:36:08+03:00. Gap 04:44:04. Approximate time outside this gap 00:28:50. The gap is bounded by observations, not an exact runtime suspension counter.
+
+Requested model: Claude Opus 5.5 (attached benchmark)
+Actual model identifier(s): Codex based on GPT-6, inherited by all delegated agents. Exact API model ID unavailable.
+Input tokens (state whether uncached or inclusive): unavailable
+Cache-read tokens: unavailable
+Cache-write tokens: unavailable
+Output tokens: unavailable
+Thinking/reasoning tokens (included / separate / unavailable): unavailable
+Deduplicated total tokens: unavailable
+Usage source and observation cutoff: runtime available to this task at 2026-12-13T16:46:37+03:00 provides no per-request accounting for this run.
+Unmeasured work / limitations: includes no separate billing figures for subtasks. File reading and environment startup preceded the first timestamp. Packaging the completed report follows the cutoff.
+
+Exact token usage unavailable from the accessible runtime.
+
+Token-only API-equivalent cost (USD): unavailable
+Official pricing source, verification date and tier: https://platform.claude.com/docs/en/about-claude/pricing applies to Anthropic models. No corresponding tier or verification date for the model used.
+Rates and formula used: none
+Measured / estimated / unavailable, with reasons: measured elapsed time, estimated active time, usage and cost unavailable due to missing usage records and a different model.
+
+Blender MCP server/tool namespace actually used: MCP for Blender over stdio, get_scene_info and execute_blender_code
+Blender host: localhost
+Blender port: 9882
+Blender master file: Opus55ForzaUltracodeEffort.blend
+Verified full path of master file: /workspace/work/Ridgeway/Opus55ForzaUltracodeEffort.blend
+Approximate number of major Blender assets created: 53 exported GLB files, 258 mesh objects.
