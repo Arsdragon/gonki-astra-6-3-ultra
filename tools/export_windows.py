@@ -85,6 +85,8 @@ def main() -> None:
     exe = out / 'Ridgeway.exe'
     subprocess.run(cmd + ['--export-release', 'Windows Desktop', str(exe)], check=True)
     validate(exe)
+    shutil.copyfile(ROOT / 'tools' / 'Ridgeway-OpenGL.cmd', out / 'Ridgeway-OpenGL.cmd')
+    (out / 'README-RU.txt').write_text((ROOT / 'README.md').read_text(encoding='utf-8'),encoding='utf-8-sig',newline='\r\n')
     for doc in (ROOT / 'tools' / 'licenses').glob('*.txt'):
         shutil.copyfile(doc, out / doc.name)
 
