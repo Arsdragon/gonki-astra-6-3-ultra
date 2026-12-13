@@ -14,7 +14,7 @@ static func save(g) -> void:
 	if not p.is_finite():return
 	g.styles[str(g.v.index)]=g.v.custom.duplicate()
 	var data:Dictionary={
-		"v":1,"car":g.v.index,"styles":g.styles,"position":[p.x,p.y,p.z],"yaw":g.v.rotation.y,
+		"v":1,"purchases":g.purchases,"car":g.v.index,"styles":g.styles,"position":[p.x,p.y,p.z],"yaw":g.v.rotation.y,
 		"time":g.sky.hour,"weather":g.sky.state,"dynamic":g.sky.dynamic,"freeze":g.sky.frozen,
 		"quality":g.sky.high,"volume":g.audio.volume,"mph":g.mph,"assist":g.v.assists,
 		"line":g.nav.assist,"traffic":g.traffic.density,"records":g.events.best,"credits":g.events.credits,
@@ -36,6 +36,7 @@ static func apply(g,d:Dictionary) -> void:
 	g.sky.frozen=d.get("freeze",false)
 	g.sky.quality(d.get("quality",true))
 	g.sky.refresh()
+	g.purchases=d.get("purchases",{})
 	g.styles=d.get("styles",{})
 	g.v.select(clampi(d.get("car",5),0,9),g.styles.get(str(int(d.get("car",5))),{}))
 	for key in g.v.assists:

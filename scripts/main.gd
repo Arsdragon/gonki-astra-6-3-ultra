@@ -11,6 +11,8 @@ var nav=preload("res://scripts/nav.gd").new()
 var audio=preload("res://scripts/soundscape.gd").new()
 var free_cam:=Camera3D.new()
 var styles:Dictionary={}
+var purchases:Dictionary={}
+var flock=preload("res://scripts/flock.gd").new()
 var ui
 var overlay:=""
 var clock:=0.
@@ -34,7 +36,7 @@ func _ready() -> void:
 	process_mode=Node.PROCESS_MODE_ALWAYS
 	preload("res://scripts/inputs.gd").bind()
 	saving=not "--test" in OS.get_cmdline_user_args()
-	for node:Node in [sky,world,v,cam,nav,traffic,events,audio,free_cam]:
+	for node:Node in [sky,world,v,cam,nav,traffic,events,audio,free_cam,flock]:
 		node.process_mode=Node.PROCESS_MODE_PAUSABLE
 		add_child(node)
 	world.build()
@@ -49,6 +51,7 @@ func _ready() -> void:
 	audio.setup(v,world,sky)
 	traffic.horn.connect(audio.horn)
 	events.setup(world,v,traffic)
+	flock.setup(world)
 	events.notice.connect(notify)
 	var canvas:=CanvasLayer.new()
 	add_child(canvas)
@@ -107,6 +110,18 @@ func activity(i:int) -> void:
 	nav.plan(e.pos)
 	notify(e.label,"К старту   /   "+events.TYPES[e.kind])
 
+func apply_design(index:int) -> bool:
+	var d:Dictionary=ui.DESIGNS[index]
+	if not purchases.has(d.title):
+		if index==3:
+			if not "17" in events.best:return false
+		elif events.credits>=250:events.credits-=250
+		else:return false
+		purchases[d.title]=true
+	v.configure({"paint":d.paint,"finish":d.finish,"rim_color":d.wheel,"rims":1,"stripes":true,"decal":d.decal})
+	audio.chime(true)
+	return true
+
 func swap(i:int) -> void:
 	styles[str(v.index)]=v.custom.duplicate()
 	var at:Transform3D=v.global_transform
@@ -163,6 +178,7 @@ func _process(dt:float) -> void:
 		save_timer=0.
 		Records.save(self)
 	sky.run(dt,v.position)
+	flock.fly(v.position,dt,sky.night or sky.state=="storm")
 	v.wet=sky.wet
 	v.night=sky.night
 	world.wet=sky.wet

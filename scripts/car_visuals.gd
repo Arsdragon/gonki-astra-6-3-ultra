@@ -9,7 +9,8 @@ var discs: Array[MeshInstance3D] = []
 var base_wheels: Array[Mesh] = []
 var base_discs: Array[Mesh] = []
 var steering: Node3D
-var stripes: Node3D
+var stripes: MeshInstance3D
+var decal:StandardMaterial3D
 var tach: Node3D
 var needle: Node3D
 var shell: StandardMaterial3D
@@ -134,6 +135,10 @@ func paint() -> void:
 	if rim:
 		rim.albedo_color = Color(options.rim_color)
 	if stripes:
+		if not decal:
+			decal=stripes.mesh.surface_get_material(0).duplicate()
+			stripes.set_surface_override_material(0,decal)
+		decal.albedo_color=Color(options.decal)
 		stripes.visible = options.stripes
 	_change_rims(options.rims)
 	refresh()

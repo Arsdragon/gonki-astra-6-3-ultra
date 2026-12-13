@@ -96,7 +96,7 @@ func select(i: int, options: Dictionary = {}) -> void:
 		_anchors.push_back(Vector3((spec.dimensions.x * 0.5 - 0.1) * (-1 if n%2==0 else 1), 0, spec.half_base * (-1 if n<2 else 1)))
 	if _model != null:
 		_model.free()
-	custom = {"paint":spec.color.to_html(false),"finish":0,"rims":0,"rim_color":"d4dbe4","stripes":false}
+	custom = {"paint":spec.color.to_html(false),"finish":0,"rims":0,"rim_color":"d4dbe4","stripes":false,"decal":"f7fbff"}
 	for key in LEVELS:
 		custom[key] = 0
 	for key in TUNES:
@@ -133,7 +133,7 @@ func configure(options: Dictionary) -> void:
 			custom[key] = clampi(int(options[key]),0,2)
 		elif key in TUNES:
 			custom[key] = clampf(float(options[key]),-1,1)
-		elif key in ["paint","rim_color"]:
+		elif key in ["paint","rim_color","decal"]:
 			custom[key] = Color.from_string(str(options[key]),Color(str(custom[key]))).to_html(false)
 		elif key == "finish" or key == "rims":
 			custom[key] = clampi(int(options[key]),0,2 if key=="finish" else 1)

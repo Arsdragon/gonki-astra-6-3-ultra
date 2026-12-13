@@ -18,6 +18,13 @@ const ASSISTS={"tc":"Антипробуксовка","stability":"Стабили
 const GARAGE=["Автомобили","Внешний вид","Улучшения","Настройка"]
 const DEV=["Дороги","Испытания","Среда","Помощники"]
 const CUSTOM=["paint","finish","stripes","rims","rim_color"]
+const DESIGNS=[
+	{"title":"Ночной прилив","paint":"091b38","finish":2,"decal":"2feeed","wheel":"32bec2"},
+	{"title":"Солнечный склон","paint":"ffb51a","finish":0,"decal":"161b32","wheel":"1e2638"},
+	{"title":"Тёмная вишня","paint":"920a45","finish":1,"decal":"ffb29c","wheel":"e9a371"},
+	{"title":"Классика Mira","paint":"307263","finish":2,"decal":"fff1bc","wheel":"d3ac66"}
+]
+var design_index:=0
 const UP=["engine","tires","brakes","weight","suspension","aero"]
 const TUNE=["gearing","pressure","alignment","springs","damping","roll","downforce","bias"]
 const FIELDS={"paint":"Кузов","finish":"Покрытие","stripes":"Полосы","rims":"Рисунок дисков","rim_color":"Цвет дисков","engine":"Двигатель","tires":"Шины","brakes":"Тормоза","weight":"Снижение массы","suspension":"Подвеска","aero":"Аэродинамика","gearing":"Главная передача","pressure":"Давление в шинах","alignment":"Развал","springs":"Пружины","damping":"Амортизаторы","roll":"Стабилизатор","downforce":"Прижимная сила","bias":"Баланс тормозов"}
@@ -74,6 +81,7 @@ func setup(game) -> void:
 		tracks.append(pts)
 	for i in 10:gallery.append(load("res://assets/gallery/%d.png"%i))
 	add_child(input)
+	input.keep_editing_on_text_submit=true
 	input.placeholder_text="Введите команду · help"
 	input.add_theme_font_size_override("font_size",23)
 	input.add_theme_color_override("font_color",LIGHT)
@@ -163,7 +171,7 @@ func _draw() -> void:
 		"console":
 			rect(38,32,size.x-76,353,Color("050e1df7"),12)
 			badge(66,53)
-			txt(311,76,"КОНСОЛЬ     /     ↑ ↓   История     /     ~   Закрыть",17,DIM,1)
+			txt(311,76,"КОНСОЛЬ     /     Вверх / вниз   История     /     ~   Закрыть",17,DIM,1)
 			for i in console_lines.size():
 				var msg:=console_lines[i]
 				txt(66,114+i*26,msg,18,LIME if msg.begins_with("›") else LIGHT,0,size.x-140)
@@ -420,7 +428,7 @@ func labels() -> Array:
 	if panel=="pause":return ["Продолжить","Гараж","Карта","Мир и настройки","Фоторежим","Сохранить и выйти"]
 	if panel=="garage":
 		if tab==0:return v.roster
-		return [[],CUSTOM,UP,TUNE][tab]
+		return [[],CUSTOM+["design"],UP,TUNE][tab]
 	match tab:
 		0:return LOCATION.keys()
 		1:return ev.events
@@ -466,12 +474,14 @@ func _menu() -> void:
 	if panel=="garage":_garage(right)
 	else:_information(right)
 	rect(left,816,1447,1,FAINT)
-	txt(left,856,"↑ ↓   Выбор       ← →   Изменить       Enter   Применить       Esc   Назад"+("       Q / E   Разделы" if panel!="pause" else ""),20,LIGHT,1)
+	txt(left,856,"W / S   Выбор       A / D   Изменить       Enter   Применить       Esc   Назад"+("       Q / E   Разделы" if panel!="pause" else ""),20,LIGHT,1)
 	txt(left+1252,856,"%02d   /   %02d"%[row+1,items.size()],20,CYAN,1,194,2)
 
 func _label(item,i:int) -> Array:
 	if panel=="pause":return [item,"›"]
 	if panel=="garage":
+		if item=="design":
+			return ["Окраска фестиваля","‹   "+DESIGNS[design_index].title+"   ›"]
 		var val=v.custom[item]
 		var text:String
 		match item:
@@ -506,7 +516,16 @@ func _garage(x:float) -> void:
 		draw_circle(Vector2.ZERO,238,Color("0000006f"))
 		draw_set_transform(Vector2.ZERO)
 		draw_texture_rect(preview.get_texture(),Rect2(x+26,230,700,328),false)
-	if tab==1 and CUSTOM[row] in ["paint","rim_color"]:
+	if tab==1 and row==CUSTOM.size():
+		var design=DESIGNS[design_index]
+		var paid:bool=g.purchases.has(design.title)
+		var msg:="Enter   /   Применить" if paid else "Enter   /   Открыть за 250 CR"
+		if not paid:
+			if design_index==3:msg="Enter   /   Применить" if "17" in ev.best else "Найдите забытую Mira у дороги «Сады Росы»"
+			elif ev.credits<250:msg="Нужно 250 CR   /   Побейте рекорд на дороге"
+		txt(x,568,msg,19,LIME,1,562)
+		for j in 3:draw_circle(Vector2(x+606+j*51,561),18,Color([design.paint,design.decal,design.wheel][j]))
+	elif tab==1 and CUSTOM[row] in ["paint","rim_color"]:
 		for j in COLOR_SET.size():
 			var value=COLOR_SET[j]
 			var c:=Vector2(x+37+61*j,559)
@@ -587,6 +606,11 @@ func _choose(delta:int,confirm:=false) -> void:
 				g.menu("")
 			else:row=posmod(row+delta,10)
 			return
+		if item=="design":
+			if confirm:
+				if g.apply_design(design_index):_studio()
+			else:design_index=posmod(design_index+delta,DESIGNS.size())
+			return
 		var value=v.custom[item]
 		if item in ["paint","rim_color"]:
 			value=COLOR_SET[posmod(COLOR_SET.find(value)+delta,COLOR_SET.size())]
@@ -660,6 +684,9 @@ func handle(e:InputEvent) -> bool:
 					"tab":change_tab(hit[2])
 					"item":
 						row=hit[2]
+						if panel=="garage" and tab==1 and row==CUSTOM.size() and e.position.x-hit[0].position.x>358:
+							_choose(-1 if e.position.x-hit[0].position.x<500 else 1)
+							return true
 						_choose(-1 if e.button_index==2 or (e.position.x-hit[0].position.x>372 and e.position.x-hit[0].position.x<468) else 1,true)
 					"paint":
 						v.configure({CUSTOM[row]:COLOR_SET[hit[2]]})

@@ -1,12 +1,35 @@
 extends RefCounted
 func start(g) -> void:
-	var self_hold=self
+	var frame_times:=PackedInt32Array()
 	var tree:SceneTree=g.get_tree()
 	var args:=OS.get_cmdline_user_args()
 	for i in 10:await tree.process_frame
 	var captures:=args.slice(args.find("--qa")+1)
 	for view in captures:
-		if view=="drive":
+		if not view.is_valid_filename():continue
+		if view=="bench":
+			var t0:=Time.get_ticks_usec()
+			var prev:=t0
+			Input.action_press("accelerate")
+			for frame in 32:
+				await tree.process_frame
+				var current:=Time.get_ticks_usec()
+				frame_times.append(current-prev)
+				prev=current
+			Input.action_release("accelerate")
+			frame_times.sort()
+			print("Render interval 32 frames, avg=", (prev-t0)/32000.0," ms, median=",frame_times[16]*.001," ms, p95=",frame_times[30]*.001," ms, fps=",32000000.0/(prev-t0))
+		elif view=="gps":
+			g.nav.plan(g.world.pois.harbor)
+		elif view=="buy":
+			g.ui.change_tab(1)
+			g.ui.row=g.ui.CUSTOM.size()
+			g.events.credits=500
+			g.ui._choose(1,true)
+		elif view=="snap":
+			g.capture()
+			await tree.process_frame
+		elif view=="drive":
 			Input.action_press("accelerate")
 			for i in 160:await tree.physics_frame
 			Input.action_release("accelerate")

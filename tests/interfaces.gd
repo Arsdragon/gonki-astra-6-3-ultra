@@ -37,6 +37,16 @@ func command(text:String) -> String:
 	check(g.ui.input.text=="" and g.ui.input.has_focus(),"LineEdit submit "+text)
 	return g.ui.console_lines[-1]
 
+func pad(button:JoyButton) -> void:
+	for down in [true,false]:
+		var e:=InputEventJoypadButton.new()
+		e.device=0
+		e.button_index=button
+		e.pressed=down
+		Input.parse_input_event(e)
+		Input.flush_buffered_events()
+		await settle(2)
+
 func run() -> void:
 	if not "--test" in OS.get_cmdline_user_args() or OS.get_environment("XDG_DATA_HOME").simplify_path().get_file()!="uisave":
 		printerr("Run with -- --test and disposable XDG_DATA_HOME ending in /uisave")
@@ -195,5 +205,44 @@ func run() -> void:
 	bad.close()
 	check(g.Records.read().get("credits")==500,"profile fallback")
 	g.Records.save(g)
+	# Exercise the button mappings without requiring a physical controller.
+	await pad(JOY_BUTTON_START)
+	check(g.overlay=="pause","pad pause")
+	await pad(JOY_BUTTON_A)
+	check(g.overlay=="","pad resume")
+	await pad(JOY_BUTTON_DPAD_UP)
+	check(g.overlay=="garage","pad garage")
+	await pad(JOY_BUTTON_DPAD_DOWN)
+	check(g.ui.row==7 and g.overlay=="garage","pad menu down")
+	await pad(JOY_BUTTON_RIGHT_SHOULDER)
+	check(g.ui.tab==1,"pad next tab")
+	await pad(JOY_BUTTON_LEFT_SHOULDER)
+	check(g.ui.tab==0,"pad previous tab")
+	await pad(JOY_BUTTON_B)
+	check(g.overlay=="","pad back")
+	await pad(JOY_BUTTON_BACK)
+	check(g.overlay=="map","pad map")
+	await pad(JOY_BUTTON_B)
+	await pad(JOY_BUTTON_DPAD_DOWN)
+	check(g.overlay=="debug_panel","pad debug")
+	await pad(JOY_BUTTON_B)
+	await pad(JOY_BUTTON_DPAD_RIGHT)
+	check(g.overlay=="photo","pad photo")
+	await pad(JOY_BUTTON_B)
+	check(g.overlay=="","pad photo exit")
+	for test in [[JOY_AXIS_TRIGGER_RIGHT,1.0,"accelerate"],[JOY_AXIS_TRIGGER_LEFT,1.0,"brake"],
+				 [JOY_AXIS_LEFT_X,-1.0,"left"],[JOY_AXIS_LEFT_X,1.0,"right"],[JOY_AXIS_RIGHT_X,-1.0,"look_left"],[JOY_AXIS_RIGHT_X,1.0,"look_right"]]:
+		var stick:=InputEventJoypadMotion.new()
+		stick.device=0
+		stick.axis=test[0]
+		stick.axis_value=test[1]
+		Input.parse_input_event(stick)
+		Input.flush_buffered_events()
+		await settle()
+		check(Input.get_action_strength(test[2])>.95,"pad axis "+test[2])
+		stick.axis_value=0
+		Input.parse_input_event(stick)
+		Input.flush_buffered_events()
+		await settle()
 	print("INTERFACES ",tests-failures,"/",tests," assertions passed")
 	quit(1 if failures else 0)

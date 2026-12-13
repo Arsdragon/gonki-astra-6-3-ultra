@@ -1,7 +1,7 @@
 extends Node3D
 const BOOK=preload("res://data/festival.tres")
 const TYPES={"trap":"РАДАР","zone":"СКОРОСТЬ","drift":"ДРИФТ","jump":"ПРЫЖОК","race":"СПРИНТ","trial":"НА ВРЕМЯ","board":"ЩИТ","photo":"ФОТО","find":"НАХОДКА","cross":"КРОСС"}
-const SYMBOL={"trap":"V","zone":"»","drift":"D","jump":"↑","race":"R","trial":"T","board":"+","photo":"P","find":"?","cross":"X"}
+const SYMBOL={"trap":"V","zone":"»","drift":"D","jump":"J","race":"R","trial":"T","board":"+","photo":"P","find":"?","cross":"X"}
 signal notice(title:String, detail:String, record:bool)
 var w:Node
 var v:RigidBody3D
@@ -199,7 +199,7 @@ func finish(value:float) -> void:
 	credits+=amount
 	var msg:=result(e,value)
 	if e.kind=="race":msg+="   /   %d из 3"%place()
-	if e.kind=="find":msg+="   /   F1 · Mira"
+	if e.kind=="find":msg+="   /   F1 · Классика Mira"
 	if record:msg+="   /   РЕКОРД"
 	else:msg+="   /   Лучшее "+result(e,best[e.id])
 	notice.emit(e.label,msg+"   +%d CR"%amount,record)

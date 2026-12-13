@@ -12,5 +12,5 @@ func check() -> void:
 	cam.position = Vector3(0,1.2,18)
 	for i in 5:await process_frame
 	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png("/workspace/work/sky.png")
+	root.get_texture().get_image().save_png("user://sky.png")
 	quit()
