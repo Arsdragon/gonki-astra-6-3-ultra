@@ -54,7 +54,7 @@ metal=material('SatinMetal','aeb9cb',.26,.74)
 chrome=material('Chrome_Chamfer','f4f6fb',.146,.89)
 rim=material('Rim_Anthracite','545e72',.234,.62)
 ceramic=material('HotCeramic','ae3130',.33,.32)
-glass=material('Glass_Solar','374c66',.128,.24,.315)
+glass=material('Glass_Solar','1d344c',.113,.33,.516)
 head=material('Headlight_LED','d2f6ff',.2,.26,1,.36)
 tail=material('Tail_Carmine','ff1026',.205,.16,1,.72)
 rev=material('Reverse_Ice','c0cee5',.21,.36)
@@ -210,17 +210,21 @@ def hull():
         # sinuous side shut line, door handles, air intake signature
         end=rear+.22 if tall else max(-A+arch+.06,eyeY-.664)
         if ID==7:end=-1.04
+        if ID in (0,1,6):end=-A+.067
         a=min(A-arch-.053,front-.093)
         splitting=[end,a]
-        if ID in (0,1,6,7):splitting.insert(1,eyeY-.242)
+        if ID in (0,1,6,7):splitting.insert(1,eyeY-.166)
         for b,c in zip(splitting,splitting[1:]):
             pts=[]
-            for y in (b,b+.083,c-.084,c):
+            for y in (b,max(b+.083,-A+arch+.036),c-.036,c):
                 if y==b or y==c:
                     ys2=[(1.,crest(y)-.078),(.983,crest(y)-.217)]
                     if y==c:ys2.reverse()
                 else:ys2=[(.966,floor+.135)]
                 pts.extend([(s*(width(y)*m+.001),y,z1) for m,z1 in ys2])
+            if b< -A+arch:
+                pts[1]=pts[1][0],b+.041,max(crest(b)-.208,R*2+.053)
+                pts.insert(2,(s*width(-A+arch)*.99,-A+arch,R+.099))
             line(trim,pts,.004)
             yp=b+.173
             box(metal if classic or tall else trim,s*(width(yp)+.004),yp,crest(yp)-.111,.029,.146,.027,.013)
@@ -273,7 +277,7 @@ def cabin():
                 q=[side[i-1],side[i],right,left]
                 glazing.append(q if s>0 else q[::-1])
             pillars=[]
-            if ID in (0,1,6,7):pillars.append(eyeY-.25)
+            if ID in (0,1,6,7):pillars.append(eyeY-.166)
             if ID==7:pillars.append(-1.07)
             if ID in (2,3,4,5):pillars.append(headerR+.093)
             for y in pillars:
@@ -307,24 +311,41 @@ def cabin():
     emit('Glass')
 
 def interior():
-    dx=-W*.4; y=eyeY+.745; z=eyeZ-.297
-    box(liner,0,y+.172,z-.108,W*1.706,.598,.262,.101)
-    box(black,0,y+.14,z+.013,W*1.62,.482,.056,.094)
-    box(metal,0,y-.129,z-.057,W*1.64,.013,.014)
+    dx=-W*.4; y=eyeY+.767; z=eyeZ-.288
+    # Dash slopes into the cowl, staying behind the raked windshield.
+    edge=max(y-.079,min(y+.292,front-.094))
+    pt=[(y-.114,z-.169),(y-.114,z+.021),(y-.087,z+.044),(edge,z+.051),(front-.034,min(z+.041,deck(front)-.031)),(front-.034,z-.211)]
+    prism(liner,[(-W*.754,b,c) for b,c in pt],(W*1.508,0,0))
+    box(metal,0,y-.126,z-.057,W*1.515,.016,.014)
+    box(trim,0,y-.116,z-.098,W*1.503,.081,.051,.013)
+    for s in (-1,1):
+        box(metal,s*.254,y-.128,z-.003,.014,.037,.054)
+        for j in range(3):
+            box(black,s*W*.619,y-.042+j*.022,z+.049,.156,.013,.013)
+    if ID in (0,1,6,7):
+        by=eyeY-(.972 if ID==7 else .901)
+        box(liner,0,by+.217,floor+.208,W*1.515,.491,.263,.082)
+        box(liner,0,by,eyeZ-.344,W*1.467,.201,.506,.062,-.098)
+        for s in (-1,1):
+            box(liner,s*W*.416,by-.03,eyeZ-.074,.282,.141,.181,.041)
+    if ID!=9:
+        box(liner,0,rear+.102,min(deck(rear),crest(rear))-.135,W*1.511,.214,.253,.053)
+    if ID in (3,4,5):
+        box(black,0,eyeY-.612,eyeZ-.319,W*1.482,.142,.463,.021)
     box(black,0,eyeY,floor+.172,.251,1.584,.265,.052)
     box(trim,0,eyeY+.113,floor+.329,.164,.371,.054,.028)
     rod(rim,(0,eyeY+.189,floor+.32),(0,eyeY+.114,floor+.461),.025)
     box(metal,0,eyeY+.114,floor+.472,.063,.091,.055,.031)
     # Instrument binnacle: two analog dial faces, ring markers, illuminated needles.
-    gy=y-.155
-    box(black,dx,gy+.087,z+.006,.427,.243,.173,.051)
+    gy=y-.161
+    box(black,dx,gy+.104,z+.006,.416,.206,.207,.051)
     for s in (-1,1):
         x=dx+s*.095
         rod(metal,(x,gy+.018,z),(x,gy-.014,z),.09,24)
         rod(shadow,(x,gy-.016,z),(x,gy-.021,z),.082,24)
         for i,t in enumerate(sample(-.207*pi,1.207*pi,13)):
             rod(dash if i>3 else ceramic,(x+.062*cos(t),gy-.024,z+.062*sin(t)),(x+.073*cos(t),gy-.024,z+.073*sin(t)),.0023,4)
-        rod(amber,(x,gy-.028,z),(x+.041*s,gy-.028,z+.046),.0034,5)
+        rod(chrome,(x,gy-.022,z),(x,gy-.033,z),.008,12)
     box(shadow,0,y-.132,z,.22,.046,.153,.021)
     for k in range(4):box(dash if k==0 else rim,-.036+.014*k,y-.158,z+.042-k*.021,.107+k*.011,.004,.005)
     for s in (-1,1):
@@ -341,7 +362,11 @@ def interior():
             rod(metal,(sx+a*.078,sy,eyeZ-.142),(sx+a*.078,sy,eyeZ+.004),.011)
         box(liner,s*W*.78,eyeY,crest(eyeY)-.19,.115,1.173,.329,.045)
     emit('Interior')
-    pivot=(dx,eyeY+.468,eyeZ-.328)
+    for s in (-1,1):
+        pivot=(dx+s*.095,gy-.029,z)
+        rod(amber,pivot,(pivot[0],pivot[1],z+.065),.0048,6,.002)
+        emit('NeedleRPM' if s<0 else 'NeedleSpeed',pivot)
+    pivot=(dx,eyeY+.439,eyeZ-.29)
     wx,wy,wz=pivot
     a=.156 if not tall else .179
     revolve(liner,pivot,[(.019*cos(t),a+.02*sin(t)) for t in sample(pi,-pi,9)],1,32)
@@ -349,7 +374,7 @@ def interior():
         rod(rim,pivot,(wx+.94*a*cos(t),wy,wz+.94*a*sin(t)),.027,7,.017)
     rod(trim,(dx,wy-.033,wz),(dx,wy+.063,wz),.074,16,.064)
     rod(metal,(dx,wy-.035,wz),(dx,wy-.039,wz),.022,6)
-    box(paint,dx,wy,wz+a,.029,.044,.044,.008)
+    box(paint,dx,wy,wz+a,.021,.043,.042,.008)
     emit('Steering',pivot)
 
 def wheels():
@@ -467,6 +492,20 @@ def fascia():
             ring(chrome,x,y-.14,p,.061,.144)
             ring(shadow,x,y-.142,p,.049,.021)
             ring(trim,x,y-.145,p,.038,.014)
+    if ID in (3,4,5):
+        for s in (-1,1):
+            inset(trim,y+.006,-.031,[(s*i*w,floor+j) for i,j in [(.206,.116),(.598,.115),(.833,.212),(.397,.212)]])
+            for j in range(4):
+                x=s*(.385+j*.067)*w
+                rod(black,(x,y-.044,floor+.128),(x+s*.078,y-.044,floor+.204),.011,5)
+    if ID in (0,6,7,8):
+        box(trim,0,y-.011,z+.128,w*.378,.044,.039,.012)
+        box(tail,0,y-.038,z+.117,w*.219,.013,.02)
+    if ID==7:
+        # Wiper and inner defroster lines on the upright tailgate glass.
+        for t in sample(.103,.871,8):
+            box(black,0,lerp(rear,headerR,t)-.007,lerp(deck(rear),H,t)-.006,W*1.439,.004,.003)
+        rod(black,(0,rear-.017,deck(rear)+.038),(.528,rear-.013,deck(rear)+.064),.012)
     emit('Lights_Rear')
     # Front grille, splitter, air funnels, light signatures
     y=L;w=width(L)
@@ -547,7 +586,11 @@ def aero():
         box(paint,0,y-.089,z+.021,W*1.712,.017,.012)
     if ID in (2,6):
         y=(front+L)/2;z=deck(y)+.054
-        box(paint,0,y,z,.661,.538,.143,.052,-.084)
+        for s in (-1,1):
+            ramp=[(x*s,k,t) for x,k,t in [(.349,y-.443,deck(y-.443)+.004),(.324,y+.266,z+.042),(.347,y+.261,deck(y+.266)-.034)]]
+            prism(paint,ramp,(s*.022,0,0))
+        ramp=[(-.334,y-.438,deck(y-.438)+.011),(-.334,y+.261,z+.044),(-.334,y+.261,z+.011),(-.334,y-.437,deck(y-.438)-.014)]
+        prism(paint,ramp,(.668,0,0))
         box(shadow,0,y+.267,z-.004,.568,.031,.071,.013)
         for x in (-.187,0,.187):box(rim,x,y+.283,z-.004,.011,.011,.064)
     if ID in (3,4,5):
