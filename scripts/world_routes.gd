@@ -58,10 +58,10 @@ func build() -> void:
 	_add("Бухта",11,"asphalt",70,[
 		Vector3(1480,47,-1050),Vector3(1740,13,-840),Vector3(1590,17,-540),])
 	_add("Эхо",10,"gravel",48,[
-		Vector3(-1410,163,-1250),Vector3(-1350,148,-1060),Vector3(-1600,130,-1020),Vector3(-1650,128,-850),
+		Vector3(-1410,163,-1250),Vector3(-1630,148,-1170),Vector3(-1870,131,-1090),Vector3(-1650,128,-850),
 ])
 	_add("Северный склон",9,"dirt",45,[
-		Vector3(880,110,-1300),Vector3(680,142,-1490),Vector3(610,161,-1830),Vector3(380,177,-1940),
+		Vector3(880,110,-1300),Vector3(643,135,-1360),Vector3(610,161,-1830),Vector3(380,177,-1940),
 		Vector3(110,180,-1840),])
 	_add("Брод",9,"gravel",44,[
 		Vector3(-540,26,90),Vector3(-585,37,-160),Vector3(-310,54,-230),])
@@ -107,8 +107,8 @@ func _sample(r:int) -> void:
 		var start := _tangent(a,b,c,span)
 		var end := _tangent(b,c,d,span)
 		var count := ceili(span / 3.65)
-		var apron_a := 17.0/span if junctions.has(b) else 0.0
-		var apron_b := 17.0/span if junctions.has(c) else 0.0
+		var apron_a := 26.0/span if junctions.has(b) else 0.0
+		var apron_b := 26.0/span if junctions.has(c) else 0.0
 		for j in count:
 			var t := j/float(count)
 			var f := smoothstep(0,1,t)
