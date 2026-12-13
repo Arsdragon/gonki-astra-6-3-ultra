@@ -18,6 +18,7 @@ var time:=0.
 var length:=0.
 var launch:=Vector3.ZERO
 var jumping:=false
+var airborne:=false
 var best:Dictionary={}
 var credits:=0
 var cooldown:=0.
@@ -138,6 +139,7 @@ func _begin(i:int) -> void:
 		return
 	if e.kind=="jump":
 		jumping=true
+		airborne=false
 		launch=e.pos
 	else:
 		route.clear()
@@ -238,8 +240,10 @@ func run(dt:float) -> void:
 	time+=dt
 	var item=events[active]
 	if jumping:
-		if not v.grounded and time<.8:launch=pos
-		if time>.48 and v.grounded and pos.distance_to(item.pos)>9.:
+		if not v.grounded and not airborne:
+			launch=pos
+			airborne=true
+		if airborne and time>.33 and v.grounded and pos.distance_to(item.pos)>9.:
 			finish(Vector2(launch.x,launch.z).distance_to(Vector2(pos.x,pos.z)))
 		elif time>10.:cancel()
 		return

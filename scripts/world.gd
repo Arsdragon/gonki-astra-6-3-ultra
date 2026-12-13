@@ -73,7 +73,7 @@ func nearest(pos:Vector3) -> Dictionary:
 	return {"road":c.x,"index":c.y}
 
 func surface(pos:Vector3) -> String:
-	var code := routes.closest(pos)
+	var code := routes.paved_branch(pos,routes.closest(pos))
 	var road: Dictionary = roads[code.x]
 	var i := code.y
 	var d: Vector3 = pos-road.points[i]

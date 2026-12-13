@@ -6,6 +6,7 @@ var stone := StandardMaterial3D.new()
 var walls := PackedVector3Array()
 var shell := PackedVector3Array()
 var ground := PackedVector3Array()
+var ridgeline := PackedVector3Array()
 var tunnel_light := PackedVector3Array()
 
 func build(world:Node3D,grit:Texture2D) -> void:
@@ -21,7 +22,15 @@ func build(world:Node3D,grit:Texture2D) -> void:
 		var p: PackedVector3Array = road.points
 		for start in range(0,p.size()-1,BATCH):
 			_strip(parent,road,r,start,mini(p.size()-1,start+BATCH))
+	_tunnel_ridge(world.roads[0])
 	_physics(parent,ground)
+	_physics(parent,ridgeline)
+	var cap := StandardMaterial3D.new()
+	cap.albedo_color = Color("7d8182")
+	cap.roughness = 0.97
+	cap.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_geometry(parent,ridgeline,cap)
+	ridgeline.clear()
 	_physics(parent,walls)
 	_geometry(parent,shell,stone)
 	var light := StandardMaterial3D.new()
@@ -35,6 +44,30 @@ func build(world:Node3D,grit:Texture2D) -> void:
 	walls.clear()
 	shell.clear()
 	tunnel_light.clear()
+
+func _tunnel_ridge(road:Dictionary) -> void:
+	# Close the cut over the road, joining the tunnel mouths to the hillsides.
+	var start: int = road.flags.find(2)
+	var end: int = road.flags.rfind(2)+1
+	var previous := PackedVector3Array()
+	for i in range(start,end+1):
+		var pos:Vector3=road.points[i]
+		var side:Vector3=road.side[i]
+		var shoulder:float = minf(road.km[i]-road.km[start],road.km[end]-road.km[i])
+		var rise:=smoothstep(0,72,shoulder)
+		var row:=PackedVector3Array()
+		for step in range(-6,7):
+			var k := step/6.0
+			var ridge := 58.0+9.0*sin(pos.x*0.061)+19.0*cos(pos.z*0.113+k*3.45)
+			var width := lerpf(11.0,34.0,rise)
+			var height := 11.6+rise*(ridge-11.6)*(1-k*k)+sin(step*3.33)*rise*1.8
+			if absf(k)>0.95:
+				height = -1.5
+			row.append(pos+Vector3.UP*height+side*width*k)
+		if previous.size():
+			for j in row.size()-1:
+				_quad(ridgeline,previous[j],row[j],row[j+1],previous[j+1])
+		previous = row
 
 func _strip(parent:Node3D,road:Dictionary,r:int,start:int,stop:int) -> void:
 	var verts := PackedVector3Array()
@@ -61,7 +94,7 @@ func _strip(parent:Node3D,road:Dictionary,r:int,start:int,stop:int) -> void:
 			road_type = 3
 		var lighting := 0.36 if flag==2 else 1.0
 		# Depth order at paved intersections, independent of mesh submission order.
-		var offset := Vector3.DOWN*0.004*float(r)*(1.0-smoothstep(10,18,apron))
+		var offset := Vector3.DOWN*0.004*float(r)*(1.0-smoothstep(25,36,apron))
 		var j := verts.size()
 		for signum in [-1,1]:
 			verts.append(pos+side[i]*half*signum+offset)
@@ -91,7 +124,7 @@ func _strip(parent:Node3D,road:Dictionary,r:int,start:int,stop:int) -> void:
 				_quad(walls,s,t,t+high,s+high)
 				_quad(shell,s+high,t+high,next+high,pos+high)
 				_quad(walls,s+high,t+high,next+high,pos+high)
-				_quad(shell,s+high,t+high,next+Vector3.UP*13,pos+Vector3.UP*13)
+				_quad(shell,s+high,t+high,next+Vector3.UP*10.7,pos+Vector3.UP*10.7)
 				for band in [1.0,6.85]:
 					var d:Vector3 = Vector3.UP*band-side[i]*0.055*signum
 					var e:Vector3 = Vector3.UP*band-side[i+1]*0.055*signum

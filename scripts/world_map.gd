@@ -16,13 +16,18 @@ func height_at(x:float,z:float) -> float:
 	var i := int(z)*N+int(x)
 	var a := x-int(x)
 	var b := z-int(z)
-	return lerpf(lerpf(heights[i],heights[i+1],a),lerpf(heights[i+N],heights[i+N+1],a),b)
+	# Match the emitted triangle diagonal rather than a curved bilinear patch.
+	if a+b <= 1.0:
+		return heights[i]*(1.0-a-b)+heights[i+1]*a+heights[i+N]*b
+	return heights[i+N+1]*(a+b-1.0)+heights[i+1]*(1.0-b)+heights[i+N]*(1.0-a)
 
 func index_at(x:float,z:float) -> int:
 	return clampi(roundi((z+HALF)/STEP),0,N-1)*N+clampi(roundi((x+HALF)/STEP),0,N-1)
 
 static func coast(x:float,z:float) -> float:
-	return 1810.0 + 69.0*sin(z*0.0056) - 405.0*(1.0-smoothstep(140.0,430.0,absf(z-50))) - x
+	var coast_start := 1810.0 + 69.0*sin(z*0.0056) - 405.0*(1.0-smoothstep(140.0,430.0,absf(z-50)))
+	var beach := 1562.0 + 110.0*smoothstep(970,1360,z)+14.0*cos(z*0.022)
+	return lerpf(coast_start,beach,smoothstep(408,671,z))-x
 
 static func river(x:float,z:float) -> float:
 	return absf(x+380.0-46.0*sin(0.005*z))
@@ -48,7 +53,6 @@ func bake(routes:RefCounted) -> void:
 		var pts: PackedVector3Array = road.points
 		var sides: PackedVector3Array = road.side
 		var flags: PackedByteArray = road.flags
-		var aprons: PackedFloat32Array = road.apron
 		for j in pts.size()-1:
 			var a := pts[j]
 			var dir := pts[j+1]-a
@@ -102,6 +106,8 @@ func bake(routes:RefCounted) -> void:
 			if z< -580 and ramps[id]!=2:
 				shelf = 6.5
 				transition = 57.0
+			var castle := 1.0-smoothstep(48,104,Vector2(x+1056,z+1450).length())
+			shelf = lerpf(shelf,34,castle)
 			if ramps[id]==2:
 				shelf = 6.0
 				transition = 38.0
@@ -116,5 +122,7 @@ func bake(routes:RefCounted) -> void:
 				shelf = 36.0
 				transition = 66.0
 			var carved := lerpf(decks[id]-0.125, natural,smoothstep(shelf,transition,dist))
+			if z>655 and x>1500:
+				carved = lerpf(carved,minf(carved,0.19*shore+0.5*micro),smoothstep(12,30,dist))
 			heights[id] = maxf(carved,-14)
 			verge[id] = clampi(floori(dist),0,255)

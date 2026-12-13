@@ -5,18 +5,23 @@ const CELL := 160.0
 var roads: Array = []
 var links: Array = []
 var bins: Dictionary = {}
+var reserved: Dictionary = {}
 var rng: RandomNumberGenerator
 
 func build(network: Array, nodes: Dictionary, random: RandomNumberGenerator) -> void:
 	rng = random
 	roads = network
+	# Stunt ramps occupy both lanes. Their dirt trail stays free of commuters.
+	for activity in preload("res://data/festival.tres").challenges:
+		if activity.kind=="jump":
+			reserved[activity.road] = true
 	for r in roads.size():
 		var entries := []
 		var p: PackedVector3Array = roads[r].points
 		for i in p.size():
 			if nodes.has(p[i]):
 				entries.append({s=roads[r].km[i], branches=nodes[p[i]], p=p[i]})
-			if i%4==0 and roads[r].apron[i]>25:
+			if i%4==0 and roads[r].apron[i]>25 and not reserved.has(r):
 				var bin := cell(p[i])
 				if not bins.has(bin):
 					bins[bin] = []
@@ -64,6 +69,8 @@ func prepare_turn(c: Driver) -> void:
 	var moves := []
 	var forward := -pose(c.road,next.s,c.sign_dir).basis.z
 	for branch: Vector2i in next.branches:
+		if reserved.has(branch.x):
+			continue
 		var rd: Dictionary = roads[branch.x]
 		for way in [-1,1]:
 			if (branch.y==0 and way<0 or branch.y==rd.points.size()-1 and way>0) and branch.x!=0:

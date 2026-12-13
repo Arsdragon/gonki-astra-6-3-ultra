@@ -14,6 +14,7 @@ var root: Node3D
 var scenery: RefCounted
 var last := Vector2(1e6,1e6)
 var queue: Array[Vector2i] = []
+var topology := {}
 var completed := 0
 var retired := 0
 var streamed_count := 0
@@ -24,6 +25,8 @@ func build(parent:Node3D,map:Atlas,grit:Texture2D,decor:RefCounted) -> void:
 	parent.add_child(root)
 	atlas = map
 	scenery = decor
+	for edge:int in [9,65]:
+		topology[edge] = _indices(edge)
 	material.shader = preload("res://scripts/world_soil.gdshader")
 	material.set_shader_parameter("grit",grit)
 	for z in range(16):
@@ -34,11 +37,24 @@ func build(parent:Node3D,map:Atlas,grit:Texture2D,decor:RefCounted) -> void:
 			far[key] = tile
 			root.add_child(tile)
 
+static func _indices(count:int) -> PackedInt32Array:
+	var indices := PackedInt32Array()
+	for y in range(1,count):
+		for x in range(1,count):
+			var j := y*count+x
+			indices.append_array(PackedInt32Array([j-count-1,j-count,j-1,j-1,j-count,j]))
+	for i in count-1:
+		for edge in 4:
+			var j:int = [i,count*(count-1)+i,i*count,(i+1)*count-1][edge]
+			var k:int = j+(1 if edge<2 else count)
+			var v:int = count*count+(i*4+edge)*2
+			indices.append_array(PackedInt32Array([j,k,v,v,k,v+1]))
+	return indices
+
 func _generate(key:Vector2i,stride:int) -> Dictionary:
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var colors := PackedColorArray()
-	var indices := PackedInt32Array()
 	var heights := PackedFloat32Array()
 	var count := int(CELLS/float(stride))+1
 	var z_start := key.y*CELLS
@@ -47,33 +63,29 @@ func _generate(key:Vector2i,stride:int) -> Dictionary:
 		for x in range(x_start,x_start+CELLS+1,stride):
 			var i := z*Atlas.N+x
 			var h := atlas.heights[i]
-			var j := verts.size()
 			heights.append(h)
 			verts.append(Vector3(x*Atlas.STEP-Atlas.HALF,h,z*Atlas.STEP-Atlas.HALF))
 			var du := atlas.heights[i-int(x>0)]-atlas.heights[i+int(x<Atlas.N-1)]
 			var dv := atlas.heights[i-int(z>0)*Atlas.N]-atlas.heights[i+int(z<Atlas.N-1)*Atlas.N]
 			normals.append(Vector3(du,Atlas.STEP*2,dv).normalized())
 			colors.append(Color(atlas.verge[i]/255.0,0,0,1))
-			if z>z_start and x>x_start:
-				indices.append_array(PackedInt32Array([j-count-1,j-count,j-1,j-1,j-count,j]))
 	# Skirts close high/low LOD seams beyond the physically drivable ring.
 	for i in count-1:
-		for j in [i,count*(count-1)+i,i*count,(i+1)*count-1]:
-			var k:int = j+(1 if j==i or j>=count*(count-1) else count)
-			var v := verts.size()
+		for edge in 4:
+			var j:int = [i,count*(count-1)+i,i*count,(i+1)*count-1][edge]
+			var k:int = j+(1 if edge<2 else count)
 			verts.append(verts[j]+Vector3.DOWN*22)
 			verts.append(verts[k]+Vector3.DOWN*22)
 			normals.append(normals[j])
 			normals.append(normals[k])
 			colors.append(colors[j])
 			colors.append(colors[k])
-			indices.append_array(PackedInt32Array([j,k,v,v,k,v+1]))
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = verts
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_COLOR] = colors
-	arrays[Mesh.ARRAY_INDEX] = indices
+	arrays[Mesh.ARRAY_INDEX] = topology[count]
 	var plants := {}
 	if stride==1 and scenery!=null:
 		plants = scenery.plants(key,atlas)
@@ -135,8 +147,14 @@ func update(p:Vector2) -> void:
 				if not far.has(key) or near.has(key):
 					continue
 				var dist := _distance(key,p)
-				if dist<190 and not jobs.has(key):
-					_attach(key,_generate(key,1))
+				if dist<190:
+					if jobs.has(key):
+						var task:Dictionary = jobs[key]
+						WorkerThreadPool.wait_for_task_completion(task.id)
+						jobs.erase(key)
+						_attach(key,task.result.data)
+					else:
+						_attach(key,_generate(key,1))
 				elif dist<STREAM_IN and not jobs.has(key):
 					queue.append(key)
 		queue.sort_custom(func(a:Vector2i,b:Vector2i) -> bool:return _distance(a,p)<_distance(b,p))
@@ -150,7 +168,7 @@ func update(p:Vector2) -> void:
 		if _distance(key,p)<STREAM_OUT:
 			_attach(key,entry.result.data)
 			attached += 1
-			if attached>=2:
+			if attached>=1:
 				break
 	while jobs.size()<3 and not queue.is_empty():
 		var key:Vector2i = queue.pop_front()

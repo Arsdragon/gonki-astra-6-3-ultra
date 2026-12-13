@@ -46,6 +46,20 @@ func run() -> void:
 		if c.wheels.size()<4 or not c.head or not c.rear:
 			good = false
 	check(good, "Wheel pivots and lamp surfaces")
+	var peak_air_gap := 0.0
+	var overlaps := 0
+	for vehicle in sim.parked:
+		for wheel in vehicle.find_children("*Wheel*","MeshInstance3D",true,false):
+			var p: Vector3 = wheel.global_position - vehicle.global_basis.y*wheel.position.y
+			var gap := absf(p.y-host.height_at(p.x,p.z))
+			peak_air_gap = maxf(peak_air_gap,gap)
+		for building: CollisionShape3D in host.scenery.collider.get_children():
+			var p: Vector3 = building.to_local(vehicle.global_position)
+			var half: Vector3 = building.shape.size * .5
+			if absf(p.x)<half.x+2 and absf(p.z)<half.z+2:
+				overlaps += 1
+	check(sim.parked.size()>0 and overlaps==0,"No parking overlaps with buildings")
+	check(peak_air_gap<.18,"Largest parked wheel/terrain deviation %.3f m"%peak_air_gap)
 	var active := sim.active_count()
 	sim.night = true
 	sim.hour = 2.0
@@ -73,6 +87,10 @@ func run() -> void:
 	check(hatch.speed<1.5 and gap>4 and gap<14 and not hatch.broken, "Stopped behind player, %.2f metres clearance centre-to-centre"%gap)
 	check(horns>0,"Proximity horn")
 	check(not hatch.body.freeze and hatch.body.collision_layer==4, "Nearby physics body active")
+	sim.night = true
+	await tick(20)
+	check(sim._beams[0].visible and sim._beams[0].light_energy>0 and hatch.head.emission_energy_multiplier>2.0,"Nighttime headlight projector")
+	sim.night = false
 	car.global_transform = hatch.body.global_transform.translated(-hatch.body.global_basis.z*3.65)
 	await tick(20)
 	check(hatch.broken and hatch.body.gravity_scale>0,"Impact releases servo")

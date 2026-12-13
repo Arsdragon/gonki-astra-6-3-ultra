@@ -86,7 +86,7 @@ func _update(dt: float, jump: bool) -> void:
 		var side := dir.cross(Vector3.UP).normalized()
 		dir = dir.rotated(side,_pitch)
 		var mount := t.origin + Vector3.UP*clampf(size.y*0.71,0.8,1.37)
-		var offset := -dir*(size.z*0.5+3.98+speed*0.51-braking*0.12) + Vector3.UP*(1.12+0.17*speed)
+		var offset := -dir*(size.z*0.5+3.98 + maxf(0,size.y-1.25)*1.04 + speed*0.51 - braking*0.12) + Vector3.UP*(1.12+0.17*speed)
 		_ray.from = mount
 		_ray.to = mount+offset
 		var hit := get_world_3d().direct_space_state.intersect_ray(_ray)

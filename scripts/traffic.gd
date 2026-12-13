@@ -45,6 +45,8 @@ var _refresh := 0.0
 var _think := 0.0
 var _contacts: Array[Driver] = []
 var _camera: Camera3D
+var _beams: Array[SpotLight3D] = []
+var _light_slots := PackedInt32Array([-1,-1])
 
 func setup(world, vehicle: RigidBody3D) -> void:
 	_world = world
@@ -59,6 +61,17 @@ func setup(world, vehicle: RigidBody3D) -> void:
 		c.create(self,i,FLEET[i],models[FLEET[i]])
 		c.body.body_entered.connect(_contact.bind(c))
 		cars.append(c)
+	for j in 2:
+		var beam := SpotLight3D.new()
+		beam.visible = false
+		beam.light_color = Color("ffe6ad")
+		beam.spot_range = 26.0
+		beam.spot_angle = 28.0
+		beam.spot_angle_attenuation = 1.8
+		beam.spot_attenuation = 1.1
+		beam.shadow_enabled = false
+		add_child(beam)
+		_beams.append(beam)
 	if "parking" in world:
 		for tr: Transform3D in world.parking:
 			_park(tr,models)
@@ -154,6 +167,39 @@ func _physics_process(dt: float) -> void:
 			c.offset = move_toward(c.offset,1 if c.passing>=0 else 0,dt*.65)
 			lanes.travel(c,c.speed*dt)
 		c.advance(dt,dist,night)
+	_lamps(think_now)
+
+func _lamps(refresh: bool) -> void:
+	if refresh:
+		_light_slots.fill(-1)
+		var first := 75.0*75.0
+		var second := first
+		for c in cars:
+			if not c.active or c.broken or (not night and c.beep_cd<4.46):
+				continue
+			var d := player.global_position.distance_squared_to(c.body.global_position)
+			if d<first:
+				second = first
+				first = d
+				_light_slots[1] = _light_slots[0]
+				_light_slots[0] = c.slot
+			elif d<second:
+				second = d
+				_light_slots[1] = c.slot
+	for i in _beams.size():
+		var beam := _beams[i]
+		if _light_slots[i]<0:
+			beam.visible = false
+			continue
+		var c := cars[_light_slots[i]]
+		var blink := c.beep_cd>4.48 and (c.beep_cd>4.83 or c.beep_cd<4.66)
+		beam.visible = c.active and not c.broken and (blink or night)
+		if beam.visible:
+			var car_size: Vector3 = Driver.SIZES[c.kind]
+			beam.global_transform = c.body.global_transform.translated_local(
+				Vector3(0,clampf(car_size.y*.46,.65,1.2),-car_size.z*.5-.04)).rotated_local(Vector3.RIGHT,-.135)
+			var fade := 1.0-smoothstep(51,75,c.body.global_position.distance_to(player.global_position))
+			beam.light_energy = (5.8 if blink else 2.35)*fade
 
 func _population() -> int:
 	if density<=0:
@@ -192,6 +238,8 @@ func _balance(warm: bool) -> void:
 		if clear or expired or p.y< -10:
 			c.retire()
 			count -= 1
+	if not warm and wanted>0:
+		count = _feed_ahead(wanted,count)
 	if count>=wanted:
 		return
 	# Seed the opening vista before the first frame. Later spawns always take
@@ -245,7 +293,74 @@ func _balance(warm: bool) -> void:
 		if _spawn(c,coord.x,s,way,warm):
 			count += 1
 
+# Side roads sometimes dominate the 500 m neighbourhood. Keep a commuter
+# coming along the player's own road when the view up it would be empty.
+func _feed_ahead(wanted: int, count: int) -> int:
+	var pos := player.global_position
+	var near: Dictionary = _world.nearest(pos)
+	var r: int = near.road
+	var rd: Dictionary = lanes.roads[r]
+	var j: int = near.index
+	if lanes.reserved.has(r) or pos.distance_squared_to(rd.points[j])>40*40:
+		return count
+	var axis: Vector3 = rd.side[j].cross(Vector3.UP)
+	var way := 1 if axis.dot(-player.global_basis.z)>0 else -1
+	var road_distance: float = rd.km[j]
+	var retiree: Driver
+	var behind := -120.0
+	for c in cars:
+		if not c.active:
+			continue
+		var forward_depth := (c.body.global_position-pos).dot(axis)*way
+		if c.road==r and not c.broken:
+			var gap := (c.d-road_distance)*way
+			if r==0:
+				gap = fposmod(gap,rd.km[-1])
+			if gap>0 and gap<290:
+				return count
+		if forward_depth<behind and _outside(c.body.global_position):
+			behind = forward_depth
+			retiree = c
+	if count>=wanted and retiree==null:
+		return count
+	var s := -1.0
+	# On hairpins 440 m along the lane can be only 150 m as the crow flies.
+	# Probe farther along the spline until reaching the edge of the visible ring.
+	var offset := _rng.randf_range(408,440)
+	for k in 22:
+		var candidate := road_distance + way*(offset+29*k)
+		if r==0:
+			candidate = fposmod(candidate,rd.km[-1])
+		if candidate<26 or candidate>rd.km[-1]-26:
+			continue
+		var i: int = rd.km.bsearch(candidate)
+		if rd.apron[i]<24:
+			continue
+		var p: Vector3 = rd.points[i]
+		var d := pos.distance_to(p)
+		if d>456 or d<110 or not _outside(p):
+			continue
+		s = candidate
+		break
+	if s<0:
+		return count
+	var start := _rng.randi_range(0,cars.size()-1)
+	for n in cars.size():
+		var c := cars[(start+n)%cars.size()]
+		if c.active or c.kind not in [0,1,5]:
+			continue
+		var direction := way if _rng.randf()<.33 else -way
+		if _spawn(c,r,s,direction,false):
+			if count>=wanted:
+				retiree.retire()
+				return count
+			return count+1
+		break
+	return count
+
 func _spawn(c: Driver,r: int,s: float,way: int,warm: bool) -> bool:
+	if lanes.reserved.has(r):
+		return false
 	var tr := lanes.pose(r,s,way)
 	if not warm and not _outside(tr.origin):
 		return false

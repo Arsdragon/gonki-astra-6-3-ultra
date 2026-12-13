@@ -81,6 +81,7 @@ func build() -> void:
 	for key in lookup:
 		pois[key] = main[lookup[key]]
 	pois["highway"] = roads[1].anchors[0]
+	pois["tunnel"] = roads[0].points[roads[0].flags.find(2)-19]
 
 func _add(title:String, width:float, surface:String, speed:float, anchors:Array) -> void:
 	roads.append({"name":title, "width":width, "surface":surface, "speed":speed, "anchors":anchors})
@@ -153,6 +154,25 @@ func _sample(r:int) -> void:
 	road.side = side
 	road.apron = apron
 	road.flags = flags
+
+# Road ribbons overlap at level crossings. Use the same priority as
+# the asphalt shader so a dirt approach cannot change grip mid-highway.
+func paved_branch(pos:Vector3,chosen:Vector2i) -> Vector2i:
+	var road:Dictionary = roads[chosen.x]
+	if chosen.x==0 or road.apron[chosen.y]>36.0:
+		return chosen
+	var cell := Vector2i(floori(pos.x/48.0),floori(pos.z/48.0))
+	for x in range(cell.x-1,cell.x+2):
+		for z in range(cell.y-1,cell.y+2):
+			for code:Vector2i in grid.get(Vector2i(x,z),[]):
+				if code.x>=chosen.x:
+					continue
+				var branch:Dictionary = roads[code.x]
+				var delta:Vector3 = pos-branch.points[code.y]
+				var edge:float = branch.width*0.5
+				if delta.length_squared()<edge*edge+5.0 and absf(delta.dot(branch.side[code.y]))<edge:
+					chosen=code
+	return chosen
 
 func closest(pos:Vector3) -> Vector2i:
 	var cell := Vector2i(floori(pos.x/48.0),floori(pos.z/48.0))

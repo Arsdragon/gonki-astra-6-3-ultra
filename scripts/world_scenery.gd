@@ -33,13 +33,21 @@ func build(parent:Node3D,map:Atlas) -> void:
 		var temp = load("res://assets/imported/props/"+id+".glb").instantiate()
 		var mesh_node: MeshInstance3D = temp if temp is MeshInstance3D else temp.find_children("*","MeshInstance3D",true,false)[0]
 		assets[id] = mesh_node.mesh
+		for slot in mesh_node.mesh.get_surface_count():
+			var material:BaseMaterial3D = mesh_node.mesh.surface_get_material(slot)
+			material.vertex_color_use_as_albedo = true
+			material.vertex_color_is_srgb = false
+		if id=="turbine":
+			var spinning := ShaderMaterial.new()
+			spinning.shader = preload("res://scripts/world_rotor.gdshader")
+			mesh_node.mesh.surface_set_material(0,spinning)
 		temp.free()
 	for r in world.roads.size():
 		_furniture(world.roads[r],r)
 	_settlements()
 	_cables()
 	for key in batches:
-		_multimeshes(root,batches[key],key)
+		_multimeshes(root,_pack(batches[key]),key)
 	batches.clear()
 	for i in 6:
 		var bulb := OmniLight3D.new()
@@ -63,15 +71,37 @@ static func _put(group:Dictionary,id:String,tr:Transform3D) -> void:
 		group[id] = []
 	group[id].append(tr)
 
-func _multimeshes(parent:Node3D,group:Dictionary,key:Vector2i) -> void:
+static func _pack(group:Dictionary) -> Dictionary:
+	# MultiMesh uses row-major 3x4 transforms. Build these on the worker so
+	# the renderer receives one upload per species, independent of density.
+	var packed := {}
 	for id:String in group:
 		var transforms: Array = group[id]
+		var tint := id in ["house","barn","pine","oak","rock","grass"]
+		var buffer := PackedFloat32Array()
+		for transform:Transform3D in transforms:
+			var b := transform.basis
+			var p := transform.origin
+			buffer.append_array(PackedFloat32Array([
+				b.x.x,b.y.x,b.z.x,p.x,b.x.y,b.y.y,b.z.y,p.y,b.x.z,b.y.z,b.z.z,p.z]))
+			if tint:
+				var tone := sin(p.x*7.6)*0.5+0.5
+				var color := Color(0.76,0.88,0.87).lerp(Color(1.0,0.97,0.77),tone)
+				if id=="house":
+					color = [Color("b1efff"),Color("ffab8f"),Color("ffe8ed"),Color.WHITE,Color("c1ffda")][absi(int(p.x))%5]
+				buffer.append_array(PackedFloat32Array([color.r,color.g,color.b,color.a]))
+		packed[id] = {"buffer":buffer,"tint":tint,"count":transforms.size()}
+	return packed
+
+func _multimeshes(parent:Node3D,group:Dictionary,key:Vector2i) -> void:
+	for id:String in group:
+		var data: Dictionary = group[id]
 		var multi := MultiMesh.new()
 		multi.transform_format = MultiMesh.TRANSFORM_3D
 		multi.mesh = assets[id]
-		multi.instance_count = transforms.size()
-		for i in transforms.size():
-			multi.set_instance_transform(i,transforms[i])
+		multi.use_colors = data.tint
+		multi.instance_count = data.count
+		multi.buffer = data.buffer
 		var node := MultiMeshInstance3D.new()
 		node.name = "%s_%d_%d"%[id,key.x,key.y]
 		node.multimesh = multi
@@ -111,7 +141,7 @@ func _hamlet(key:String,id:String,offset:int,side:int,scale:float=1.0) -> void:
 	var right:Vector3 = road.side[i]*side
 	var setback := 16.6
 	if id in ["castle","windmill","lighthouse"]:
-		setback = 26
+		setback = 22
 	var point := pos+right*setback
 	if atlas.verge[atlas.index_at(point.x,point.z)]<5:
 		return
@@ -143,20 +173,22 @@ func _settlements() -> void:
 	_hamlet("desert","diner",15,-1)
 	_hamlet("canyon","barn",16,-1)
 	_hamlet("castle","castle",5,1)
-	_hamlet("lighthouse","lighthouse", -20,1,1.45)
+	_hamlet("lighthouse","lighthouse", 20,1,1.45)
 	for i in 9:
-		var x := -645.0+i*119
-		var z := 1880.0+19*cos(i*2.2)
-		_building("turbine",Vector3(x,0,z),Vector3(-0.55,0,-1),1.5)
+		var row: Dictionary = world.roads[0]
+		var index:int = row.points.find(world.pois.wind)-65+i*35
+		var pos:Vector3 = row.points[index]+row.side[index]*(38.0+22.0*float(i%2))
+		_building("turbine",pos,Vector3(-0.55,0,-1),1.45)
 	for i in 13:
-		var z := 1420.0-i*27
+		var z := 1345.0-i*27
 		var x := Atlas.coast(0,z)+33+27*sin(i*8.2)
 		_stamp("boat",Vector3(x,-0.18,z),Basis(Vector3.UP,0.63+0.3*cos(i)))
 	# Coastal fuel jetty and concrete quay, with posts at regular intervals.
+	var dock := Atlas.coast(0,1382)-12
 	for i in 16:
-		_stamp("bridgepier",Vector3(1893+i*3.5,-8.7,1382),Basis(Vector3.UP,PI*0.5))
+		_stamp("bridgepier",Vector3(dock+i*3.5,-8.7,1382),Basis(Vector3.UP,PI*0.5))
 		if i%3==0:
-			_stamp("post",Vector3(1893+i*3.5,1.3,1375.2))
+			_stamp("post",Vector3(dock+i*3.5,1.3,1375.2))
 
 func _furniture(road:Dictionary,r:int) -> void:
 	var p:PackedVector3Array = road.points
@@ -183,15 +215,10 @@ func _furniture(road:Dictionary,r:int) -> void:
 				_stamp("portal",next,Basis.looking_at(-along))
 			if i%6==0:
 				lamps.append(pos+Vector3.UP*5.5)
-				for s in [-1,1]:
-					var boulder := pos+side[i]*s*18
-					_stamp("rock",boulder+Vector3.UP*8,Basis(Vector3.UP,i*0.31).scaled(Vector3(6,7,6)))
-				_stamp("rock",pos+Vector3.UP*17,Basis(Vector3.UP,i*1.71).scaled(Vector3(8,7,8)))
 			continue
 		for signum:int in [-1,1]:
 			var right := side[i]*signum
 			var edge := pos+right*half
-			var facing := Basis.looking_at(-right,Vector3.UP,true)
 			if flag==1 or highland or straight:
 				var distance := half-0.12 if not straight else half+3.5
 				var a := pos+right*distance
@@ -200,7 +227,7 @@ func _furniture(road:Dictionary,r:int) -> void:
 				var orientation := Basis(x,Vector3.UP,x.cross(Vector3.UP)).orthonormalized()
 				orientation.x *= a.distance_to(b)*0.254
 				_stamp("fence" if straight else "guard",(a+b)*0.5,orientation)
-			elif i%6==0:
+			elif i%6==0 and i%10!=0:
 				_stamp("post",edge+right*0.36,Basis.looking_at(along*signum))
 			if absf(side[i].y)>0.025 and side[i].y*signum>0 and i%5==0:
 				_stamp("sign",edge+right*1.65,Basis.looking_at(along*signum))
@@ -219,7 +246,7 @@ func _furniture(road:Dictionary,r:int) -> void:
 			var location := pos-side[i]*(half+4.65)
 			_stamp("pole",location,Basis.looking_at(along))
 			if previous.distance_to(location)<60:
-				for span in [-0.91,0.91]:
+				for span:float in [-0.91,0.91]:
 					var start := previous+side[i]*span+Vector3.UP*7.8
 					var finish := location+side[i]*span+Vector3.UP*7.8
 					for n in 4:
@@ -265,6 +292,7 @@ func plants(key:Vector2i,map:Atlas) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = Atlas.SEED+key.x*7341+key.y*117
 	var result := {}
+	var trunks := PackedVector3Array()
 	var exclude:Array = exclusion.get(key,[])
 	var origin := Vector2(key)*256-Vector2.ONE*2048
 	for i in 1150:
@@ -276,9 +304,16 @@ func plants(key:Vector2i,map:Atlas) -> Dictionary:
 			continue
 		var dist := map.verge[map_id]
 		var small := i>=336
+		if not small:
+			var dx := absf(map.height_at(x+1.5,z)-map.height_at(x-1.5,z))
+			var dz := absf(map.height_at(x,z+1.5)-map.height_at(x,z-1.5))
+			if maxf(dx,dz)>2.7:
+				continue
 		if dist<(2 if small else 5):
 			continue
 		if x> -1505 and x< -1260 and absf(z-90)<36:
+			continue
+		if small and h>123 and absf(map.height_at(x+1.0,z+1.0)-h)>0.87:
 			continue
 		var blocked := false
 		for reserve:Vector3 in exclude:
@@ -336,10 +371,38 @@ func plants(key:Vector2i,map:Atlas) -> Dictionary:
 				id = "bush" if weight<0.97 else "rock"
 			else:
 				continue
-		var height := h-(0.08 if small else 0.29)*size
+		var sink := 0.08 if small else 0.29
+		if id=="rock":
+			sink = 0.57
+		var height := h-sink*size
 		var basis := Basis(Vector3.UP,rng.randf()*TAU).scaled(Vector3(size,size*rng.randf_range(0.87,1.24),size))
-		_put(result,id,Transform3D(basis,Vector3(x,height,z)))
-	return result
+		var transform := Transform3D(basis,Vector3(x,height,z))
+		_put(result,id,transform)
+		if dist>=7 and dist<=45 and id in ["oak","pine","palm"]:
+			var model_height := 10.1 if id=="pine" else 9.0
+			if basis.y.length()*model_height > 7:
+				_trunk(trunks,id,transform)
+	return {"plants":_pack(result), "trunks":trunks}
+
+static func _trunk(out:PackedVector3Array,id:String,t:Transform3D) -> void:
+	# Keep all tall roadside tree trunks in a single static triangle soup per tile.
+	var high := Vector3(0.07,4.0,0)
+	var radius := 0.23
+	if id=="oak":
+		high = Vector3(-0.24,2.75,-0.18)
+		radius = 0.46
+	elif id=="palm":
+		high = Vector3(0.48,3.5,-0.04)
+		radius = 0.26
+	for side in 5:
+		var v := Vector3.RIGHT.rotated(Vector3.UP,TAU*side/5.0)*radius
+		var w := Vector3.RIGHT.rotated(Vector3.UP,TAU*(side+1)/5.0)*radius
+		var a := t*v
+		var b := t*w
+		var c := t*(w*0.75+high)
+		var d := t*(v*0.75+high)
+		out.append_array(PackedVector3Array([a,b,c,a,c,d]))
 
 func add_plants(parent:Node3D,data:Dictionary,key:Vector2i) -> void:
-	_multimeshes(parent,data,key)
+	_multimeshes(parent,data.plants,key)
+	preload("res://scripts/world_paving.gd")._physics(parent,data.trunks)

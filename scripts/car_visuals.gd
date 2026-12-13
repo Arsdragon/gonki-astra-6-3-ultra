@@ -10,6 +10,8 @@ var base_wheels: Array[Mesh] = []
 var base_discs: Array[Mesh] = []
 var steering: Node3D
 var stripes: Node3D
+var tach: Node3D
+var needle: Node3D
 var shell: StandardMaterial3D
 var rim: StandardMaterial3D
 var tail: StandardMaterial3D
@@ -34,6 +36,8 @@ func attach(car: RigidBody3D) -> void:
 		base_wheels.append(wheel.mesh)
 		base_discs.append(disc.mesh)
 	steering = body.find_child("Steering_*",true,false)
+	tach = body.find_child("NeedleRPM_*",true,false)
+	needle = body.find_child("NeedleSpeed_*",true,false)
 	stripes = body.find_child("Stripes_*",true,false)
 	for mesh: MeshInstance3D in body.find_children("*","MeshInstance3D",true,false):
 		for j in mesh.mesh.get_surface_count():
@@ -152,6 +156,9 @@ func refresh() -> void:
 		discs[i].basis = axle*Basis.from_scale(size)
 		wheels[i].position.y = car_height+travel
 		discs[i].position.y = car_height+travel
+	if tach and needle:
+		tach.rotation.z = lerpf(2.206,-2.206,clampf(vehicle.rpm/vehicle.redline,0,1))
+		needle.rotation.z = lerpf(2.206,-2.206,clampf(vehicle.speed/vehicle.spec.top_speed,0,1))
 	if steering:
 		steering.rotation.z = -vehicle.steering*4.2
 	var stop: bool = vehicle.brake>0.12 or vehicle.handbrake

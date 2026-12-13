@@ -30,15 +30,16 @@ func _ready() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = 1.09
+	env.tonemap_exposure = 1.01
 	env.tonemap_white = 5.0
 	env.fog_enabled = true
 	env.fog_sky_affect = 0.025
 	env.fog_sun_scatter = 0.23
 	env.adjustment_enabled = true
-	env.adjustment_saturation = 1.1
+	env.adjustment_contrast = 1.09
+	env.adjustment_saturation = 1.12
 	env.glow_intensity = .38
-	env.glow_bloom = .035
+	env.glow_bloom = .012
 	env.ssao_radius = 1.15
 	env.ssao_intensity = 1.5
 	add_child(sun)
@@ -54,6 +55,7 @@ func _ready() -> void:
 func quality(full:bool) -> void:
 	high = full
 	var supported := RenderingServer.get_current_rendering_method()=="forward_plus"
+	if supported:get_viewport().screen_space_aa=Viewport.SCREEN_SPACE_AA_FXAA
 	env.glow_enabled = full and supported
 	env.ssao_enabled = full and supported
 	sun.directional_shadow_max_distance = 175 if full else 72

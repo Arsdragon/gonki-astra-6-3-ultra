@@ -101,13 +101,13 @@ func select(i: int, options: Dictionary = {}) -> void:
 		custom[key] = 0
 	for key in TUNES:
 		custom[key] = 0.0
+	_clear_motion()
 	if visuals and ResourceLoader.exists(spec.model_path):
 		_model = load("res://scripts/car_visuals.gd").new()
 		add_child(_model)
 		_model.attach(self)
 	configure(options)
 	damage = 0.0
-	_clear_motion()
 
 func stats(i: int, options: Dictionary = {}) -> Dictionary:
 	var s: Resource = roster[clampi(i,0,9)]
@@ -157,6 +157,8 @@ func configure(options: Dictionary) -> void:
 
 func reset_at(t: Transform3D) -> void:
 	global_transform = Transform3D(t.basis.orthonormalized(),t.origin + t.basis.y * 0.105)
+	force_update_transform()
+	PhysicsServer3D.body_set_state(get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,global_transform)
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	sleeping = false
