@@ -4,6 +4,7 @@ envelope, crest of fender and bonnet or deck centre in metres. X right, Y
 forward, Z up; wheel centres use the same datum as the game suspension.
 """
 import bpy
+from contextlib import contextmanager
 from math import sin, cos, atan2, pi, sqrt
 from mathutils import Vector
 # name | L,W,H | axle y, R | eyeline z,y | colour | cabin rear sill,
@@ -66,6 +67,19 @@ amber=material('Signal','ffae29',.225,.21,1,.48)
 def start():
     global verts,faces,mats,smooth
     verts=[]; faces=[]; mats=[]; smooth=[]
+def suffix(s):
+    return 'L' if s<0 else 'R'
+@contextmanager
+def section(key):
+    # Append disconnected details to the same assembly. Every attachment
+    # remains in chassis space, including mesh coordinates used for the UVs.
+    global verts,faces,mats,smooth
+    previous=verts,faces,mats,smooth
+    verts,faces,mats,smooth=sections.setdefault(key,([],[],[],[]))
+    try:
+        yield
+    finally:
+        verts,faces,mats,smooth=previous
 def v(p):
     verts.append(tuple(p)); return len(verts)-1
 def face(m,f,sm=False):
@@ -124,6 +138,22 @@ def emit(name,pivot=(0.,0.,0.)):
         i,j=(1,2) if a>=max(b,c) else (0,2) if b>=c else (0,1)
         for t in ids:xy.extend([verts[t][i],verts[t][j]])
     uv.data.foreach_set('uv',xy)
+    # Long lenses, strips and trim would cut across a dent if only the two
+    # end vertices were displaced. Split the longer edges with zero smoothing.
+    if not name.startswith(('Wheel_', 'Disc_', 'Steering_', 'Needle', 'Interior_')):
+        import bmesh
+        bm=bmesh.new()
+        bm.from_mesh(me)
+        span=.133 if name.startswith(('Lights_', 'Break_')) else .186
+        long=[f for f in bm.faces if any(e.calc_length()>span for e in f.edges)]
+        if long:bmesh.ops.triangulate(bm,faces=long)
+        for _ in range(5):
+            chosen=[e for e in bm.edges if e.calc_length()>span]
+            if not chosen:break
+            bmesh.ops.subdivide_edges(bm,edges=chosen,cuts=1,use_grid_fill=True,use_single_edge=True)
+        bm.to_mesh(me)
+        bm.free()
+        me.update()
     obj=bpy.data.objects.new(name,me)
     group.objects.link(obj)
     obj.location=pivot
@@ -155,6 +185,68 @@ def deckpoint(x,y):
     if q<=.825:return lerp(z-.012,h,(q-.54)/.285)
     return lerp(h,h-.035,(q-.825)/.108)
 def sample(a,b,n=16): return [lerp(a,b,i/n) for i in range(n+1)]
+def opening(y):
+    # Sweep the cut inwards along the front projector housings.
+    taper=max(0.,min(1.,(y-L+.41)/.35)) if not (tall or classic) else 0.
+    return width(y)*lerp(.718,.557,taper)
+
+def lid_panel(kind,ys):
+    # Share the exact cut coordinates with the fixed shoulders. The original
+    # painted surface is on the removable part only, with a folded steel edge.
+    with section('Break_'+kind):
+        upper=lower=None
+        for y in ys:
+            x=opening(y)
+            xs=[-x,-.54*width(y),0,.54*width(y),x]
+            row=[v((a,y,deckpoint(a,y))) for a in xs]
+            back=[v((a,y,deckpoint(a,y)-.018)) for a in xs]
+            if upper:
+                stitch(paint,upper,row)
+                stitch(black,back,lower)
+                face(trim,[upper[0],row[0],back[0],lower[0]])
+                face(trim,[row[-1],upper[-1],lower[-1],back[-1]])
+            else:
+                stitch(trim,back,row,False)
+            upper,lower=row,back
+        stitch(trim,upper,lower,False)
+
+    # Dark well and firewalls mask the wheels and passenger compartment.
+    # Follow each station to keep even the short, steep noses enclosed.
+    a,b=ys[0],ys[-1]
+    base=max(floor+.045,min(deck(y) for y in ys)-.298)
+    prev=None
+    for y in ys:
+        x=opening(y)
+        z=deckpoint(x,y)-.02
+        row=[v(p) for p in [(-x,y,z),(-x*.82,y,base),(x*.82,y,base),(x,y,z)]]
+        if prev:stitch(shadow,prev,row,False)
+        prev=row
+        if y==a or y==b:
+            cap=row+[v((q,y,deckpoint(q,y)-.02)) for q in (.54*width(y),0,-.54*width(y))]
+            face(black,cap if y==b else cap[::-1])
+    # Solis has its engine under the louvred rear deck.
+    if (kind=='Hood')==(ID==5):
+        for k in range(-4,5):
+            box(trim,k*.081,(a+b)/2,base+.011,.029,(b-a)*.85,.022,.011)
+        return
+    cy=lerp(a,b,.458)
+    length=(b-a)*.429
+    top=min(deck(y) for y in sample(cy-length*.69,cy+length*.69))-.073
+    box(black,0,cy,(base+top)*.5,.582,length,top-base,.046)
+    box(rim,0,cy,top-.004,.254,length*.996,.031,.034)
+    for k in range(6):
+        yy=cy+length*(k-2.5)/6
+        box(metal,0,yy,top+.013,.171,.019,.011,.008)
+    for s in (-1,1):
+        xx=.218*s
+        box(ceramic,xx,cy,top-.026,.149,length*1.036,.075,.036)
+        for k in (-1,1):
+            box(chrome,xx+k*.024,cy,top+.014,.009,length*.78,.007)
+        rod(trim,(s*.327,cy-length*.565,base),(s*.327,cy-length*.565,top-.043),.082,12)
+        rod(metal,(s*.327,cy-length*.565,top-.047),(s*.327,cy-length*.565,top-.032),.045,12)
+        for k in range(4):
+            yy=cy+length*(k-1.5)*.181
+            line(rim,[(s*.257,yy,top-.037),(s*.337,yy,top-.049),(s*.372,yy+.033,base)],.024,7)
 def hull():
     # Open wheel wells with shadow liners and real silhouette cutouts.
     arch=R+.053 if not tall else R+.09
@@ -176,18 +268,38 @@ def hull():
             # outer sill to shoulder, then inward onto deck
             ring=[(w*.923,base),(w*.96,lerp(base,flank,.22)),(w*.977,lerp(base,flank,.688)),(w,flank),(w*.992,lerp(flank,h,.47)),(w*.956,h-.026),(w*.9,h-.006),(w*.825,h)]
             row=[v((s*x,y,z1)) for x,z1 in ring]
+            lid='Hood' if y>=front-1e-5 else 'Deck' if has_deck and y<=rear+1e-5 else None
             bodyrow=[row[-1],v((s*w*.54,y,z-.012)),v((0,y,z))]
+            if lid:
+                edge=opening(y)
+                bodyrow.insert(1,v((s*edge,y,deckpoint(edge,y))))
             shelf=[row[0],v((s*w*.687,y,base+.008)),v((s*w*.675,y,floor)),v((0,y,floor))]
             if side:
                 # upward on deck, outward on flanks
                 stitch(paint,side,row,True,False,s>0)
                 if y<=rear+1e-5 or last>=front-1e-5:
-                    stitch(paint,upper,bodyrow,True,False,s>0)
+                    stitch(paint,upper[:2] if lid else upper,bodyrow[:2] if lid else bodyrow,True,False,s>0)
                 stitch(shadow,under,shelf,False,False,s<0)
             if y==-L or y==L:
-                cap=row+bodyrow[1:]+[shelf[-1]]
+                # Keep support for the lamp clusters. The lower painted
+                # valance detaches with the splitter or the rear diffuser.
+                yf='F' if y>0 else 'R'
+                sign=1 if y>0 else -1
+                depth=-sign*.078
+                split=lerp(floor,flank,.445)
+                sx=s*w*lerp(.96,.977,(.445-.22)/(.688-.22))
+                curb=[(0,y,floor),verts[row[0]],verts[row[1]],(sx,y,split),(0,y,split)]
+                with section('Break_Bumper'+yf):
+                    prism(paint,curb,(0,-sign*.021,0))
+                with section('Lights_Front' if y>0 else 'Lights_Rear'):
+                    prism(shadow,[(x,y+depth,h1) for x,y,h1 in curb],(0,-sign*.022,0))
+                    panel(black,[curb[-1],curb[-2],(sx,y+depth,split),(0,y+depth,split)])
+                    box(rim,s*w*.43,y+depth*.7,lerp(floor,split,.54),w*.86,.04,(split-floor)*.39,.009)
+                    for k in (.168,.718):
+                        box(metal,s*k*w,y+depth*.48,lerp(floor,split,.54),.036,.012,(split-floor)*.6,.004)
+                cap=[v((sx,y,split))]+row[2:]+bodyrow[1:]+[v((0,y,split))]
                 # triangles as a fan to preserve the curved bumper outline
-                center=v((s*w*.51,y,(floor+z)*.5))
+                center=v((s*w*.51,y,(split+z)*.5))
                 for j in range(len(cap)):face(paint,[center,cap[j-1],cap[j]] if s*y<0 else [center,cap[j],cap[j-1]])
             side=row; upper=bodyrow; under=shelf; last=y
         for yc in (-A,A):
@@ -202,11 +314,12 @@ def hull():
         # lower rocker and ground effects
         extent=A-arch-.022
         x=width(0)*.955
-        box(black,s*x,0,floor+.018,.099,extent*2,.071,.024)
-        box(metal if classic else paint,s*(x+.038),0,floor+.04,.036,extent*1.987,.022)
-        if tall:
-            box(black,s*(x+.055),0,floor-.036,.181,extent*2,.042,.061)
-            box(metal,s*(x+.137),0,floor-.036,.021,extent*1.91,.027)
+        with section('Break_Skirt'+suffix(s)):
+            box(black,s*x,0,floor+.018,.099,extent*2,.071,.024)
+            box(metal if classic else paint,s*(x+.038),0,floor+.04,.036,extent*1.987,.022)
+            if tall:
+                box(black,s*(x+.055),0,floor-.036,.181,extent*2,.042,.061)
+                box(metal,s*(x+.137),0,floor-.036,.021,extent*1.91,.027)
         # sinuous side shut line, door handles, air intake signature
         end=rear+.22 if tall else max(-A+arch+.06,eyeY-.664)
         if ID==7:end=-1.04
@@ -236,6 +349,8 @@ def hull():
             for j in range(3):
                 y=yc+d*(.032+j*.064)
                 rod(rim,(s*(width(y)+.022),y,floor+.191),(s*(width(y)+.022),y+d*.04,crest(y)-.117-.033*j),.011)
+    lid_panel('Hood',[y for y in ys if y>=front-1e-5])
+    if has_deck:lid_panel('Deck',[y for y in ys if y<=rear+1e-5])
     emit('Body')
 def cabin():
     # Build a glasshouse from bent windscreens, roof rails and side window polygons.
@@ -283,12 +398,13 @@ def cabin():
             for y in pillars:
                 rod(trim,lower(s,y),upper(s,min(headerF-.052,y-.141)),.047,8)
         # Mirror stalk, painted cap and silvered lens.
-        y=min(front-.184,eyeY+.59);x=s*(width(y)+.068);z=crest(y)+.076
-        rod(trim,(s*width(y)*.829,y,crest(y)-.004),(x,y,z),.026,8)
-        box(black,x,y,z,.22,.14,.082,.061)
-        box(paint,x,y+.008,z+.029,.221,.144,.058,.061)
-        box(metal,x,y-.069,z+.004,.162,.017,.061,.006)
-        box(amber,x+s*.057,y+.072,z-.001,.076,.011,.012)
+        with section('Break_Mirror'+suffix(s)):
+            y=min(front-.184,eyeY+.59);x=s*(width(y)+.068);z=crest(y)+.076
+            rod(trim,(s*width(y)*.829,y,crest(y)-.004),(x,y,z),.026,8)
+            box(black,x,y,z,.22,.14,.082,.061)
+            box(paint,x,y+.008,z+.029,.221,.144,.058,.061)
+            box(metal,x,y-.069,z+.004,.162,.017,.061,.006)
+            box(amber,x+s*.057,y+.072,z-.001,.076,.011,.012)
     if ID!=9:
         prior=None
         for y in sample(headerR,headerF):
@@ -307,8 +423,8 @@ def cabin():
             p=[(x+.179*cos(t),-.839,.803+.272*sin(t)) for t in sample(0,pi,14)]
             line(chrome,[(x+.179,-.839,.673)]+p+[(x-.179,-.839,.673)],.027)
     emit('Coachwork')
-    for q in glazing: panel(glass,q)
-    emit('Glass')
+    with section('Glass'):
+        for q in glazing: panel(glass,q)
 
 def interior():
     dx=-W*.4; y=eyeY+.767; z=eyeZ-.288
@@ -437,119 +553,127 @@ def fascia():
     w=width(-L)
     y=-L
     z=deck(y)-(.174 if not tall else .206)
-    # upper rear lighting band, smooth bumper facets and louvred diffuser
-    h=.194 if tall else .138
-    if ID!=9:
-        inset(black,y+.002,-.029,[(-.92*w,z+.55*h),(.92*w,z+.55*h),(.871*w,z-.38*h),(.696*w,z-.63*h),(-.696*w,z-.63*h),(-.871*w,z-.38*h)])
-        box(chrome if ID in (1,2) else trim,0,y-.033,z-.081,1.404*w,.021,.012)
-    for s in (-1,1):
-        if ID in (2,3,9):
-            for k in range(1 if ID==9 else 2 if ID==3 else 3):
-                x=s*(w*.739-k*.142)
-                ring(chrome if classic else rim,x,y-.052,z,.066,.063)
-                ring(tail,x,y-.061,z,.056,.024)
-                ring(shadow,x,y-.064,z,.035,.01)
-                ring(amber if k==0 else tail,x,y-.066,z,.024,.01)
-        elif tall:
-            x=s*w*.848
-            box(trim,x,y-.028,z-.016,.171,.079,.351,.029)
-            box(tail,x,y-.076,z-.016,.137,.042,.318,.021)
-            box(black,x,y-.094,z,.091,.019,.267,.008)
-            box(rev,x,y-.106,z-.066,.078,.013,.033)
-            box(amber,x,y-.106,z+.072,.078,.013,.032)
-        else:
-            # signature swept ribbons; Solis has a continuous broad chevron
-            left=(.48,.328,0,.38,.108,.003,.49)[ID]
-            points=[(s*x*w,y-.048,z+dz) for x,dz in [(left,-.023),(.588,.019),(.84,.034),(.771,-.017),(.613,-.034)]]
-            line(tail,points,.0145,8)
-            for j in range(3):
-                box(amber,s*(.802-j*.04)*w,y-.036,z-.027,.018,.024,.022)
-        if not tall:box(rev,s*w*.308,y-.039,z-.031,.078,.021,.025)
-        box(tail,s*w*.797,y-.017,floor+.164,.135,.043,.024,.009)
-    # number plate recess
-    pz=max(floor+.172,z-(.238 if tall else .157))
-    box(black,0,y-.024,pz,.423,.055,.121,.021)
-    box(ivory,0,y-.055,pz,.368,.012,.093)
-    for k,char in enumerate(name.upper()):
-        bitmap=codes.get(char,'75557')
-        for j,num in enumerate(bitmap):
-            for i in range(3):
-                if int(num)&(4>>i):
-                    x=(k-(len(name)-1)/2)*.048+(i-1)*.012
-                    box(trim,x,y-.063,pz+(2-j)*.012,.0124,.006,.0124)
-    if ID!=9:
-        box(black,0,y-.012,floor+.052,w*1.76,.109,.139,.047)
-        box(metal if tall else trim,0,y-.058,floor+.068,w*1.088,.071,.079,.029)
-        for i in range(-3,4):
-            box(black,i*w*.148,y-.089,floor+.041,.021,.093,.116,.009)
-    if classic or tall:box(chrome,0,y-.031,floor+.079,w*1.947,.11,.084,.052)
-    for s in (-1,1):
-        for j in range(2 if ID in (2,4,5) else 1):
-            x=s*w*(.723-j*.153)
-            if ID==9 and s==1:continue
-            if ID==5:x=s*w*(.116+j*.149)
-            p=floor+.09
-            ring(chrome,x,y-.14,p,.061,.144)
-            ring(shadow,x,y-.142,p,.049,.021)
-            ring(trim,x,y-.145,p,.038,.014)
-    if ID in (3,4,5):
+    with section('Lights_Rear'):
+        # upper rear lighting band, smooth bumper facets and louvred diffuser
+        h=.194 if tall else .138
+        if ID!=9:
+            inset(black,y+.002,-.029,[(-.92*w,z+.55*h),(.92*w,z+.55*h),(.871*w,z-.38*h),(.696*w,z-.63*h),(-.696*w,z-.63*h),(-.871*w,z-.38*h)])
+            box(chrome if ID in (1,2) else trim,0,y-.033,z-.081,1.404*w,.021,.012)
         for s in (-1,1):
-            inset(trim,y+.006,-.031,[(s*i*w,floor+j) for i,j in [(.206,.116),(.598,.115),(.833,.212),(.397,.212)]])
-            for j in range(4):
-                x=s*(.385+j*.067)*w
-                rod(black,(x,y-.044,floor+.128),(x+s*.078,y-.044,floor+.204),.011,5)
-    if ID in (0,6,7,8):
-        box(trim,0,y-.011,z+.128,w*.378,.044,.039,.012)
-        box(tail,0,y-.038,z+.117,w*.219,.013,.02)
-    if ID==7:
-        # Wiper and inner defroster lines on the upright tailgate glass.
-        for t in sample(.103,.871,8):
-            box(black,0,lerp(rear,headerR,t)-.007,lerp(deck(rear),H,t)-.006,W*1.439,.004,.003)
-        rod(black,(0,rear-.017,deck(rear)+.038),(.528,rear-.013,deck(rear)+.064),.012)
-    emit('Lights_Rear')
+            with section('Break_LampR'+suffix(s)):
+                if ID in (2,3,9):
+                    for k in range(1 if ID==9 else 2 if ID==3 else 3):
+                        x=s*(w*.739-k*.142)
+                        ring(chrome if classic else rim,x,y-.052,z,.066,.063)
+                        ring(tail,x,y-.061,z,.056,.024)
+                        ring(shadow,x,y-.064,z,.035,.01)
+                        ring(amber if k==0 else tail,x,y-.066,z,.024,.01)
+                elif tall:
+                    x=s*w*.848
+                    box(trim,x,y-.028,z-.016,.171,.079,.351,.029)
+                    box(tail,x,y-.076,z-.016,.137,.042,.318,.021)
+                    box(black,x,y-.094,z,.091,.019,.267,.008)
+                    box(rev,x,y-.106,z-.066,.078,.013,.033)
+                    box(amber,x,y-.106,z+.072,.078,.013,.032)
+                else:
+                    # signature swept ribbons; Solis has a continuous broad chevron
+                    left=(.48,.328,0,.38,.108,.003,.49)[ID]
+                    points=[(s*x*w,y-.048,z+dz) for x,dz in [(left,-.023),(.588,.019),(.84,.034),(.771,-.017),(.613,-.034)]]
+                    line(tail,points,.0145,8)
+                    for j in range(3):
+                        box(amber,s*(.802-j*.04)*w,y-.036,z-.027,.018,.024,.022)
+                if not tall:box(rev,s*w*.308,y-.039,z-.031,.078,.021,.025)
+            with section('Break_BumperR'):
+                box(tail,s*w*.797,y-.017,floor+.164,.135,.043,.024,.009)
+        with section('Break_BumperR'):
+            # number plate recess
+            pz=max(floor+.172,z-(.238 if tall else .157))
+            box(black,0,y-.024,pz,.423,.055,.121,.021)
+            box(ivory,0,y-.055,pz,.368,.012,.093)
+            for k,char in enumerate(name.upper()):
+                bitmap=codes.get(char,'75557')
+                for j,num in enumerate(bitmap):
+                    for i in range(3):
+                        if int(num)&(4>>i):
+                            x=(k-(len(name)-1)/2)*.048+(i-1)*.012
+                            box(trim,x,y-.063,pz+(2-j)*.012,.0124,.006,.0124)
+            if ID!=9:
+                box(black,0,y-.012,floor+.052,w*1.76,.109,.139,.047)
+                box(metal if tall else trim,0,y-.058,floor+.068,w*1.088,.071,.079,.029)
+                for i in range(-3,4):
+                    box(black,i*w*.148,y-.089,floor+.041,.021,.093,.116,.009)
+            if classic or tall:box(chrome,0,y-.031,floor+.079,w*1.947,.11,.084,.052)
+        for s in (-1,1):
+            with section('Break_Exhaust'+suffix(s)):
+                for j in range(2 if ID in (2,4,5) else 1):
+                    x=s*w*(.723-j*.153)
+                    if ID==9 and s==1:continue
+                    if ID==5:x=s*w*(.116+j*.149)
+                    p=floor+.09
+                    ring(chrome,x,y-.14,p,.061,.144)
+                    ring(shadow,x,y-.142,p,.049,.021)
+                    ring(trim,x,y-.145,p,.038,.014)
+        with section('Break_BumperR'):
+            if ID in (3,4,5):
+                for s in (-1,1):
+                    inset(trim,y+.006,-.031,[(s*i*w,floor+j) for i,j in [(.206,.116),(.598,.115),(.833,.212),(.397,.212)]])
+                    for j in range(4):
+                        x=s*(.385+j*.067)*w
+                        rod(black,(x,y-.044,floor+.128),(x+s*.078,y-.044,floor+.204),.011,5)
+        if ID in (0,6,7,8):
+            box(trim,0,y-.011,z+.128,w*.378,.044,.039,.012)
+            box(tail,0,y-.038,z+.117,w*.219,.013,.02)
+        if ID==7:
+            # Wiper and inner defroster lines on the upright tailgate glass.
+            with section('Glass'):
+                for t in sample(.103,.871,8):
+                    box(black,0,lerp(rear,headerR,t)-.007,lerp(deck(rear),H,t)-.006,W*1.439,.004,.003)
+            rod(black,(0,rear-.017,deck(rear)+.038),(.528,rear-.013,deck(rear)+.064),.012)
     # Front grille, splitter, air funnels, light signatures
     y=L;w=width(L)
     high=min(crest(y),deck(y))
     z=high-(.118 if tall or classic else .083)
     low=floor+.043
-    box(chrome if classic else black,0,y-.012,low-.021,w*1.852,.141,.067,.052)
-    gh=z-.026
-    inset(shadow,y-.014,.046,[(-w*.443,gh),(w*.443,gh),(w*.36,low),(-w*.36,low)])
-    for t in sample(low+.021,gh-.018,5):
-        box(metal if classic or tall else rim,0,y+.037,t,w*(.759+.102*(t-low)/(gh-low)),.021,.012)
+    with section('Break_BumperF'):
+        box(chrome if classic else black,0,y-.012,low-.021,w*1.852,.141,.067,.052)
+        gh=z-.026
+        inset(shadow,y-.014,.046,[(-w*.443,gh),(w*.443,gh),(w*.36,low),(-w*.36,low)])
+        for t in sample(low+.021,gh-.018,5):
+            box(metal if classic or tall else rim,0,y+.037,t,w*(.759+.102*(t-low)/(gh-low)),.021,.012)
     for s in (-1,1):
-        x=s*.705*w
-        if classic or tall:
-            for j in range(2 if ID==2 else 1):
-                cx=x-s*j*.194
-                ring(chrome,cx,y-.039,z,.104,.112)
-                ring(black,cx,y+.063,z,.094,.016)
-                ring(head,cx,y+.075,z,.081,.018)
-                ring(rev,cx,y+.092,z,.058,.012)
-            box(amber,x,y+.029,z-.149,.108,.082,.043,.024)
-        else:
-            sign=[(s*i*w,z+j) for i,j in [(.453,.003),(.903,.06),(.885,-.041),(.58,-.051)]]
-            inset(trim,y-.018,.052,sign)
-            line(head,[(s*i*w,y+.047,z+j) for i,j in [(.496,.003),(.882,.042),(.874,-.021)]],.014)
-            for i in range(3):ring(head,s*(.63+i*.081)*w,y+.032,z-.019+.007*i,.021,.022)
-            # swept projector housings follow headlamp blades onto the fenders
-            y0=L-.055
-            blade=[]
-            for u,q in [(.471,0),(.838,0),(.855,.414),(.738,.282)]:
-                yy=y0-q;xx=s*width(yy)*u
-                blade.append((xx,yy,deckpoint(xx,yy)+.014))
-            prism(trim,blade,(0,0,.007))
-            line(head,[(xx,yy,zz+.012) for xx,yy,zz in blade[1:3]],.012)
-            if z-low>.122:
-                inset(black,y-.006,.037,[(s*i*w,j) for i,j in [(.468,low),(.868,low+.016),(.893,z-.072),(.574,z-.086)]])
-                for j in (0,1):
-                    box(rim,x,y+.041,lerp(low,z-.07,.3+j*.469),.212,.021,.011)
-        if ID==6:
-            for cx in (.093,.284):
-                ring(black,s*cx,y-.048,z-.067,.097,.154)
-                ring(metal,s*cx,y+.104,z-.067,.086,.015)
-                ring(head,s*cx,y+.119,z-.067,.072,.012)
-    emit('Lights_Front')
+        with section('Break_LampF'+suffix(s)):
+            x=s*.705*w
+            if classic or tall:
+                for j in range(2 if ID==2 else 1):
+                    cx=x-s*j*.194
+                    ring(chrome,cx,y-.039,z,.104,.112)
+                    ring(black,cx,y+.063,z,.094,.016)
+                    ring(head,cx,y+.075,z,.081,.018)
+                    ring(rev,cx,y+.092,z,.058,.012)
+                box(amber,x,y+.029,z-.149,.108,.082,.043,.024)
+            else:
+                sign=[(s*i*w,z+j) for i,j in [(.453,.003),(.903,.06),(.885,-.041),(.58,-.051)]]
+                inset(trim,y-.018,.052,sign)
+                line(head,[(s*i*w,y+.047,z+j) for i,j in [(.496,.003),(.882,.042),(.874,-.021)]],.014)
+                for i in range(3):ring(head,s*(.63+i*.081)*w,y+.032,z-.019+.007*i,.021,.022)
+                # swept projector housings follow headlamp blades onto the fenders
+                y0=L-.055
+                blade=[]
+                for u,q in [(.471,0),(.838,0),(.855,.414),(.738,.282)]:
+                    yy=y0-q;xx=s*width(yy)*u
+                    blade.append((xx,yy,deckpoint(xx,yy)+.014))
+                prism(trim,blade,(0,0,.007))
+                line(head,[(xx,yy,zz+.012) for xx,yy,zz in blade[1:3]],.012)
+                with section('Break_BumperF'):
+                    if z-low>.122:
+                        inset(black,y-.006,.037,[(s*i*w,j) for i,j in [(.468,low),(.868,low+.016),(.893,z-.072),(.574,z-.086)]])
+                        for j in (0,1):
+                            box(rim,x,y+.041,lerp(low,z-.07,.3+j*.469),.212,.021,.011)
+            if ID==6:
+                for cx in (.093,.284):
+                    ring(black,s*cx,y-.048,z-.067,.097,.154)
+                    ring(metal,s*cx,y+.104,z-.067,.086,.015)
+                    ring(head,s*cx,y+.119,z-.067,.072,.012)
 
 def aero():
     # Bespoke rear decks. The truck has a recessed ribbed bed, the rear-
@@ -565,60 +689,66 @@ def aero():
         box(black,0,-L+.046,1.242,W*1.784,.113,.042,.027)
         box(trim,0,-L-.022,1.071,.216,.054,.066,.013)
     if ID==5:
-        mid=(-L+rear)*.5
-        box(trim,0,mid,.824,1.117,L+rear-.131,.036,.032)
-        for y in sample(-L+.147,rear-.094,7):
-            box(black,0,y,.862,1.101,.078,.05,.016,-.323)
-            box(rim,0,y-.033,.895,1.07,.016,.009)
+        with section('Break_Deck'):
+            mid=(-L+rear)*.5
+            box(trim,0,mid,.824,1.117,L+rear-.131,.036,.032)
+            for y in sample(-L+.147,rear-.094,7):
+                box(black,0,y,.862,1.101,.078,.05,.016,-.323)
+                box(rim,0,y-.033,.895,1.07,.016,.009)
         for s in (-1,1):
             p=[(s*.682,headerR,H-.054),(s*.727,rear,.79),(s*.775,-L+.313,.824)]
             prism(paint,p,(s*.087,0,0))
     if ID in (0,6):
-        y=headerR-.134
-        box(black,0,y,H-.017,1.31,.312,.051,.091,.108)
-        box(tail,0,y-.158,H-.034,.456,.02,.019)
+        with section('Break_Wing' if ID==0 else 'CoachworkExtension'):
+            y=headerR-.134
+            box(black,0,y,H-.017,1.31,.312,.051,.091,.108)
+            box(tail,0,y-.158,H-.034,.456,.02,.019)
     if ID in (2,3,5,6):
-        y=-L+.147;z=deck(y)+(.141 if ID==6 else .08 if ID in (3,5) else .021)
-        for s in (-1,1):
-            box(black,s*W*.462,y+.011,z-.078,.047,.151,.168,.021,-.023)
-            if ID in (3,5,6):box(paint,s*W*.862,y,z,.035,.207,.091,.011,.051)
-        box(black if ID!=2 else paint,0,y,z,W*1.743,.175,.049,.063,-.094)
-        box(paint,0,y-.089,z+.021,W*1.712,.017,.012)
+        with section('Break_Wing'):
+            y=-L+.147;z=deck(y)+(.141 if ID==6 else .08 if ID in (3,5) else .021)
+            for s in (-1,1):
+                box(black,s*W*.462,y+.011,z-.078,.047,.151,.168,.021,-.023)
+                if ID in (3,5,6):box(paint,s*W*.862,y,z,.035,.207,.091,.011,.051)
+            box(black if ID!=2 else paint,0,y,z,W*1.743,.175,.049,.063,-.094)
+            box(paint,0,y-.089,z+.021,W*1.712,.017,.012)
     if ID in (2,6):
-        y=(front+L)/2;z=deck(y)+.054
-        for s in (-1,1):
-            ramp=[(x*s,k,t) for x,k,t in [(.349,y-.443,deck(y-.443)+.004),(.324,y+.266,z+.042),(.347,y+.261,deck(y+.266)-.034)]]
-            prism(paint,ramp,(s*.022,0,0))
-        ramp=[(-.334,y-.438,deck(y-.438)+.011),(-.334,y+.261,z+.044),(-.334,y+.261,z+.011),(-.334,y-.437,deck(y-.438)-.014)]
-        prism(paint,ramp,(.668,0,0))
-        box(shadow,0,y+.267,z-.004,.568,.031,.071,.013)
-        for x in (-.187,0,.187):box(rim,x,y+.283,z-.004,.011,.011,.064)
+        with section('Break_Hood'):
+            y=(front+L)/2;z=deck(y)+.054
+            for s in (-1,1):
+                ramp=[(x*s,k,t) for x,k,t in [(.349,y-.443,deck(y-.443)+.004),(.324,y+.266,z+.042),(.347,y+.261,deck(y+.266)-.034)]]
+                prism(paint,ramp,(s*.022,0,0))
+            ramp=[(-.334,y-.438,deck(y-.438)+.011),(-.334,y+.261,z+.044),(-.334,y+.261,z+.011),(-.334,y-.437,deck(y-.438)-.014)]
+            prism(paint,ramp,(.668,0,0))
+            box(shadow,0,y+.267,z-.004,.568,.031,.071,.013)
+            for x in (-.187,0,.187):box(rim,x,y+.283,z-.004,.011,.011,.064)
     if ID in (3,4,5):
-        for s in (-1,1):
-            for y in sample(front+.208,front+.471,4):
-                x=s*width(y)*.467
-                xs=s*width(y)*.696
-                p=[(a,b,deckpoint(a,b)+.009) for a,b in [(x,y),(xs,y),(xs,y-.033),(x,y-.041)]]
-                prism(black,p,(0,0,.009))
+        with section('Break_Hood'):
+            for s in (-1,1):
+                for y in sample(front+.208,front+.471,4):
+                    x=s*width(y)*.467
+                    xs=s*width(y)*.696
+                    p=[(a,b,deckpoint(a,b)+.009) for a,b in [(x,y),(xs,y),(xs,y-.033),(x,y-.041)]]
+                    prism(black,p,(0,0,.009))
     if ID in (0,1,4,6,7):
         rod(black,(0,headerR+.134,H-.011),(0,headerR+.041,H+.118),.029,7,.005)
     emit('Aero')
     for s in (-1,1):
         for a,b in [(front+.004,L-.027)]+([(-L+.014,rear-.006)] if ID!=8 else []):
-            prior=None
-            for y in sample(a,b,24):
-                row=[v((x,y,deckpoint(x,y)+.005)) for x in sorted([s*.027,s*.191])]
-                if prior:stitch(stripe,prior,row,True)
-                prior=row
+            with section('Stripes' if a>0 else 'StripesRear'):
+                prior=None
+                for y in sample(a,b,24):
+                    row=[v((x,y,deckpoint(x,y)+.005)) for x in sorted([s*.027,s*.191])]
+                    if prior:stitch(stripe,prior,row,True)
+                    prior=row
         if ID not in (8,9):
-            previous=None
-            for y in sample(headerR+.007,headerF-.007,21):
-                rw=W*(.76 if tall else .627 if ID==5 else .673)
-                q=sin((y-headerR)/(headerF-headerR)*pi)
-                row=[v((x,y,H-.05*(x/rw)**2+.018*q*(1-(x/rw)**2)+.004)) for x in sorted([s*.027,s*.191])]
-                if previous:stitch(stripe,previous,row,True)
-                previous=row
-    emit('Stripes')
+            with section('StripesRoof'):
+                previous=None
+                for y in sample(headerR+.007,headerF-.007,21):
+                    rw=W*(.76 if tall else .627 if ID==5 else .673)
+                    q=sin((y-headerR)/(headerF-headerR)*pi)
+                    row=[v((x,y,H-.05*(x/rw)**2+.018*q*(1-(x/rw)**2)+.004)) for x in sorted([s*.027,s*.191])]
+                    if previous:stitch(stripe,previous,row,True)
+                    previous=row
 
 cars=bpy.data.collections.get('Cars')
 if not cars:
@@ -643,8 +773,11 @@ for ID in IDS:
     else:
         group=bpy.data.collections.new(title);cars.children.link(group)
     paint=material('Paint_'+str(ID),colour,.223,.421)
+    sections={}
+    has_deck=ID not in (0,6,7,8)
     start()
     hull();cabin();interior();wheels();fascia();aero()
+    for piece,(verts,faces,mats,smooth) in sections.items():emit(piece)
     bpy.ops.object.select_all(action='DESELECT')
     for ob in group.objects:ob.select_set(True)
     bpy.context.view_layer.objects.active=group.objects[0]
