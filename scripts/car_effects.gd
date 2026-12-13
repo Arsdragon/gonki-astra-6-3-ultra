@@ -99,7 +99,7 @@ func _process(dt: float) -> void:
 	var changed := false
 	for i in 2:
 		var j := i+2
-		var grounded: bool = vehicle.normals[j]!=Vector3.ZERO
+		var grounded: bool = vehicle.normals[j]!=Vector3.ZERO and not (vehicle.lost_wheels & (1<<j))
 		var pavement: bool = vehicle.patches[j]<=1
 		var wet: bool = vehicle.wet>0.43
 		var skidding: bool = vehicle.wheel_slip[j]>0.31 and vehicle.speed>8 and grounded

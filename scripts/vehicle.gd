@@ -1,5 +1,9 @@
 extends RigidBody3D
 
+# Both vectors are local to the vehicle. The normal points into the body.
+signal crashed(point: Vector3, normal: Vector3, severity: float, zone: int)
+signal repaired
+
 # Wheel order FL FR RL RR. Body origin is the shadow centre on the ground,
 # -Z forward. Force application coordinates are global offsets from the origin.
 const SURF = preload("res://data/cars/pavement.tres")
@@ -8,6 +12,7 @@ const G := 9.81
 const LEVELS := ["engine","tires","weight","brakes","suspension","aero"]
 const TUNES := ["gearing","pressure","alignment","springs","damping","roll","downforce","bias"]
 const CORNERS := ["FL","FR","RL","RR"]
+enum Zone { FRONT, REAR, LEFT, RIGHT, ROOF }
 var roster: Array[Resource] = []
 var spec: Resource
 var index := 5
@@ -33,6 +38,11 @@ var steering := 0.0
 var impact := 0.0
 var bump := 0.0
 var damage := 0.0
+var wrecked: bool:
+	get:
+		return damage >= 1.0
+var zones := PackedFloat32Array([0,0,0,0,0])
+var lost_wheels := 0
 var spin := PackedFloat32Array([0,0,0,0])
 var offsets := PackedFloat32Array([0,0,0,0])
 var wheel_slip := PackedFloat32Array([0,0,0,0])
@@ -47,7 +57,16 @@ var _model: Node3D
 var _input := 0.0
 var _shift := 0.0
 var _reverse_wait := 0.0
-var _last_velocity := Vector3.ZERO
+var _impact_lock := 0.0
+var _last_zone := -1
+# A contact manifold can arrive in two steps, first a single corner, then
+# the whole panel. Keep a partial hit for at most one physics tick (8.3 ms).
+var _pending_zone := -1
+var _pending_normal := Vector3.ZERO
+var _pending_point := Vector3.ZERO
+var _pending_speed := 0.0
+var _pending_impulse := 0.0
+var _rebasing := false
 var _power_scale: float
 var _grip_scale: float
 var _spring: float
@@ -64,6 +83,7 @@ func _init() -> void:
 	for i in 10:
 		roster.append(load("res://data/cars/%d.tres" % i))
 	continuous_cd = true
+	max_contacts_reported = 16
 	collision_layer = 2
 	collision_mask = 1 | 4 | 2
 	can_sleep = false
@@ -96,6 +116,7 @@ func select(i: int, options: Dictionary = {}) -> void:
 		_anchors.push_back(Vector3((spec.dimensions.x * 0.5 - 0.1) * (-1 if n%2==0 else 1), 0, spec.half_base * (-1 if n<2 else 1)))
 	if _model != null:
 		_model.free()
+		_model = null
 	custom = {"paint":spec.color.to_html(false),"finish":0,"rims":0,"rim_color":"d4dbe4","stripes":false,"decal":"f7fbff"}
 	for key in LEVELS:
 		custom[key] = 0
@@ -107,7 +128,26 @@ func select(i: int, options: Dictionary = {}) -> void:
 		add_child(_model)
 		_model.attach(self)
 	configure(options)
+	repair()
+
+func repair() -> void:
 	damage = 0.0
+	zones.fill(0)
+	lost_wheels = 0
+	if gear == 0:
+		gear = 1
+	rpm = maxf(950.0,rpm)
+	rebase_motion()
+	repaired.emit()
+
+func rebase_motion() -> void:
+	# Discard a stale contact manifold after teleportation or rewinding.
+	_rebasing = true
+	_last_zone = -1
+	_pending_zone = -1
+	_impact_lock = 0.0
+	impact = 0.0
+	bump = 0.0
 
 func stats(i: int, options: Dictionary = {}) -> Dictionary:
 	var s: Resource = roster[clampi(i,0,9)]
@@ -167,8 +207,8 @@ func reset_at(t: Transform3D) -> void:
 		_model.reset_fx()
 
 func _clear_motion() -> void:
-	gear = 1
-	rpm = 950
+	gear = 0 if wrecked else 1
+	rpm = 0 if wrecked else 950
 	throttle = 0
 	steering = 0
 	brake = 0
@@ -178,11 +218,9 @@ func _clear_motion() -> void:
 	drift_angle = 0
 	speed = 0
 	slip = 0
-	impact = 0
-	bump = 0
 	handbrake = false
 	grounded = false
-	_last_velocity = Vector3.ZERO
+	rebase_motion()
 	offsets.fill(0)
 	spin.fill(0)
 	wheel_slip.fill(0)
@@ -196,6 +234,8 @@ func _shift_gear(next: int) -> void:
 		_reverse_wait = 0.0
 
 func _drive(dt: float, v: float, side: float) -> float:
+	if wrecked:
+		return 0.0
 	var accel := Input.get_action_strength("accelerate") if enabled else 0.0
 	var stop := Input.get_action_strength("brake") if enabled else 0.0
 	handbrake = enabled and Input.is_action_pressed("handbrake")
@@ -268,11 +308,13 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	var planar := Vector2(v,side).length()
 	speed = planar*3.6
 	drift_angle = rad_to_deg(atan2(absf(side),maxf(0.5,absf(v))))
-	var closing := (velocity-_last_velocity).length()
-	impact = maxf(impact-dt*3.5,clampf((closing-1.65)/11.5,0.0,1.0))
-	if closing>5.0 and _last_velocity.length_squared()>36.0:
-		damage = minf(1.0,damage+(closing-5.0)*0.013)
-	_last_velocity = velocity
+	impact = maxf(0.0,impact-dt*3.5)
+	_impact_lock = maxf(0.0,_impact_lock-dt)
+	if not _rebasing and not wrecked and (state.get_contact_count() > 0 or _pending_zone >= 0):
+		_resolve_impact(state,t)
+	_rebasing = false
+	if wrecked:
+		_stall()
 	bump = maxf(bump-4.0*dt,0.0)
 	var motor := _drive(dt,v,side)
 	var contacts_n := _suspend(state,t,velocity,omega)
@@ -285,10 +327,10 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		for i in 4:
 			if _loads[i]>0:
 				_tire(state,i,motor,dt,velocity,omega,planar)
-			else:
+			elif not (lost_wheels & (1 << i)):
 				spin[i] -= v*dt/spec.radius
 				wheel_slip[i] = 0
-	if grounded:
+	if grounded and not wrecked:
 		# Active yaw control backs off during an intentional handbrake slide.
 		var yaw := omega.dot(up)
 		var max_yaw: float = spec.grip[patches[0]] * _grip_scale * G * (1+air_load/(mass*G)) / maxf(6.0,absf(v))
@@ -300,11 +342,135 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		if planar < 1.6 and throttle < 0.035 and (brake>0.05 or handbrake or planar<0.4):
 			var tangent := velocity - up*velocity.dot(up)
 			state.apply_central_force(-mass*(tangent*15.0 + state.total_gravity.slide(up)))
-	else:
+	elif not wrecked:
 		var upright := up.cross(Vector3.UP)
 		state.apply_torque((upright*3.8 - omega*1.65)*mass)
 	if omega.length_squared()>50:
 		state.angular_velocity = omega.limit_length(7.0)
+
+func _stall() -> void:
+	gear = 0
+	rpm = 0
+	throttle = 0
+	brake = 0
+	handbrake = false
+	steering = 0
+	_input = 0
+	_shift = 0
+	_reverse_wait = 0
+
+func _zone_for(n: Vector3) -> int:
+	if n.y < -0.65:
+		return Zone.ROOF
+	if absf(n.x) > absf(n.z):
+		return Zone.LEFT if n.x > 0 else Zone.RIGHT
+	return Zone.FRONT if n.z > 0 else Zone.REAR
+
+func _resolve_impact(state: PhysicsDirectBodyState3D, t: Transform3D) -> void:
+	# Jolt stores pre-solve velocities at the contact points. Only velocity
+	# into the surface counts, including that of a moving car hitting us.
+	var strongest := -1
+	var closing := 1.65
+	var inv := t.inverse()
+	if _pending_zone >= 0:
+		for i in state.get_contact_count():
+			var local_n := inv.basis * state.get_contact_local_normal(i)
+			if local_n.dot(_pending_normal) < 0.95:
+				continue
+			var added := state.get_contact_impulse(i).dot(state.get_contact_local_normal(i))
+			if added > 0.0:
+				_pending_impulse += added
+				_pending_point = _pending_point.lerp(inv * state.get_contact_local_position(i),added/_pending_impulse)
+		_finish_hit(_pending_point,_pending_normal,_pending_speed,_pending_impulse,_pending_zone)
+		_pending_zone = -1
+		if wrecked:
+			return
+	var zone := -1
+	for i in state.get_contact_count():
+		var n := state.get_contact_local_normal(i)
+		var local_n := inv.basis * n
+		if local_n.y > 0.65:
+			continue # Suspension and underbody landings have their own bump FX.
+		var approach := (state.get_contact_collider_velocity_at_position(i) - state.get_contact_local_velocity_at_position(i)).dot(n)
+		if approach <= closing:
+			continue
+		var face := _zone_for(local_n)
+		if _impact_lock > 0.0 and face == _last_zone:
+			continue
+		strongest = i
+		closing = approach
+		zone = face
+	if strongest < 0:
+		return
+	# A flat wall gives up to four contact points. Average the footprint,
+	# then sum the solver impulses to account for the other body's inertia.
+	var normal := state.get_contact_local_normal(strongest)
+	var other := state.get_contact_collider(strongest)
+	var point := Vector3.ZERO
+	var count := 0
+	var impulse := 0.0
+	for i in state.get_contact_count():
+		if state.get_contact_collider(i) == other and state.get_contact_local_normal(i).dot(normal) > 0.95:
+			point += inv * state.get_contact_local_position(i)
+			impulse += maxf(0.0,state.get_contact_impulse(i).dot(normal))
+			count += 1
+	if impulse <= 0.0:
+		return
+	point /= count
+	var axis := inv.basis * normal
+	if impulse < mass*closing*0.92 and closing > 3.0:
+		_pending_point = point
+		_pending_normal = axis
+		_pending_zone = zone
+		_pending_speed = closing
+		_pending_impulse = impulse
+	else:
+		_finish_hit(point,axis,closing,impulse,zone)
+
+func _finish_hit(point: Vector3, normal: Vector3, closing: float, impulse: float, zone: int) -> void:
+	var speed_in := sqrt(closing * minf(closing,impulse / mass))
+	impact = maxf(impact,clampf((speed_in-1.65)/11.5,0.0,1.0))
+	if speed_in <= 3.0:
+		return
+	var severity := pow(clampf((speed_in-3.0)/39.0,0.0,1.0),1.24)
+	apply_hit(point,normal,severity,zone)
+
+func apply_hit(point: Vector3, normal: Vector3, severity: float, zone: int) -> void:
+	if wrecked or not spec or severity <= 0.0 or zone < 0 or zone >= zones.size():
+		return
+	if not is_finite(severity) or not point.is_finite() or not normal.is_finite():
+		return
+	severity = minf(1.0,severity)
+	var half: Vector3 = spec.dimensions * 0.5
+	point = point.clamp(Vector3(-half.x,0,-half.z),Vector3(half.x,2*half.y,half.z))
+	_impact_lock = 0.12
+	_last_zone = zone
+	damage = minf(1.0,damage+severity)
+	if is_equal_approx(damage,1.0):
+		damage = 1.0
+	zones[zone] = minf(1.0,zones[zone]+severity*1.55)
+	if zone != Zone.ROOF and (severity >= 0.52 or (zones[zone] >= 0.92 and severity >= 0.15)):
+		_lose_nearest_wheel(point)
+	if wrecked:
+		_stall()
+		if lost_wheels == 0:
+			_lose_nearest_wheel(point)
+		if (lost_wheels & (lost_wheels-1)) == 0:
+			_lose_nearest_wheel(point)
+	crashed.emit(point,normal,severity,zone)
+
+func _lose_nearest_wheel(point: Vector3) -> void:
+	var nearest := -1
+	var best := INF
+	for i in 4:
+		if lost_wheels & (1 << i):
+			continue
+		var distance := point.distance_squared_to(_anchors[i])
+		if distance < best:
+			nearest = i
+			best = distance
+	if nearest >= 0:
+		lost_wheels |= 1 << nearest
 
 func _suspend(state: PhysicsDirectBodyState3D, t: Transform3D, velocity: Vector3, omega: Vector3) -> int:
 	var up := t.basis.y
@@ -313,13 +479,16 @@ func _suspend(state: PhysicsDirectBodyState3D, t: Transform3D, velocity: Vector3
 	var com: Vector3 = t.basis * spec.center
 	var rest := mass*G*0.25
 	for i in 4:
+		_loads[i] = 0.0
+		normals[i] = Vector3.ZERO
+		offsets[i] = -spec.travel
+		if lost_wheels & (1 << i):
+			wheel_slip[i] = 0.0
+			continue
 		var foot := t*_anchors[i]
 		_ray.from = foot + up * (spec.radius + 0.32)
 		_ray.to = foot - up * spec.travel
 		var hit := state.get_space_state().intersect_ray(_ray)
-		_loads[i] = 0.0
-		normals[i] = Vector3.ZERO
-		offsets[i] = -spec.travel
 		if hit.is_empty() or hit.normal.dot(up)<0.28:
 			continue
 		count += 1
@@ -339,7 +508,7 @@ func _suspend(state: PhysicsDirectBodyState3D, t: Transform3D, velocity: Vector3
 	for i in 4:
 		if normals[i]==Vector3.ZERO:
 			continue
-		var roll := (offsets[i]-offsets[i^1])*_bar
+		var roll := 0.0 if lost_wheels & (1 << (i^1)) else (offsets[i]-offsets[i^1])*_bar
 		_loads[i] = clampf(_loads[i]+roll,0.0,rest*9.0)
 		state.apply_force(normals[i]*_loads[i],contacts[i]-t.origin)
 	return count

@@ -84,13 +84,18 @@ func relocate(t:Transform3D) -> void:
 	recover=0.
 	if nav.target.is_finite():nav.plan(nav.target)
 
+func repair() -> void:
+	history.clear()
+	recover=0.
+	v.repair()
+
 func respawn() -> void:
 	var h:Dictionary=world.nearest(v.position)
 	var t:=road_spawn(h.road,h.index)
 	if t.basis.z.dot(v.basis.z)<0.:
 		t=t.translated_local(Vector3(-world.roads[h.road].width*.47,0,0)).rotated_local(Vector3.UP,PI)
+	repair()
 	relocate(t)
-	v.damage=0.
 
 func teleport(id:String) -> void:
 	if not id in world.pois:return
@@ -131,10 +136,14 @@ func swap(i:int) -> void:
 
 func _physics_process(dt:float) -> void:
 	if get_tree().paused or ui==null:return
-	events.run(dt)
-	if Engine.get_physics_frames()%5==0:
-		history.push_back([v.global_transform,v.linear_velocity,v.angular_velocity,v.gear,v.rpm])
+	if v.wrecked:
+		if events.active>=0:events.cancel()
+	else:
+		events.run(dt)
+	if not v.wrecked and Engine.get_physics_frames()%5==0:
+		history.push_back([v.global_transform,v.linear_velocity,v.angular_velocity,v.gear,v.rpm,v._model.damage_model.state])
 		if history.size()>270:history.pop_front()
+	if v.wrecked:return
 	if v.position.y<.35 or maxf(absf(v.position.x),absf(v.position.z))>2005:
 		respawn()
 	elif v.basis.y.y<.13 and v.speed<8.:
@@ -156,10 +165,13 @@ func _process(dt:float) -> void:
 				v.angular_velocity=old[2]
 				v.gear=old[3]
 				v.rpm=old[4]
+				v.speed=v.linear_velocity.length()*3.6
+				v._model.damage_model.restore(old[5])
 			cam.snap()
 			world.update_focus(v.position)
 		else:
 			backwards=false
+			v.rebase_motion()
 			traffic.reset()
 			get_tree().paused=false
 		return
@@ -169,6 +181,7 @@ func _process(dt:float) -> void:
 	if not overlay.is_empty():return
 	if Input.is_action_pressed("rewind") and history.size()>2:
 		backwards=true
+		v._model.reset_fx()
 		events.cancel()
 		get_tree().paused=true
 		return

@@ -24,6 +24,7 @@ var _rim_style := -1
 var _radius_scale := 1.0
 var _state := -1
 var _fx: Node3D
+var damage_model := preload("res://scripts/car_damage.gd").new()
 
 func attach(car: RigidBody3D) -> void:
 	vehicle = car
@@ -95,6 +96,12 @@ func attach(car: RigidBody3D) -> void:
 	_fx = preload("res://scripts/car_effects.gd").new()
 	add_child(_fx)
 	_fx.attach(vehicle)
+	if stripes:
+		decal = stripes.mesh.surface_get_material(0).duplicate()
+		for band: MeshInstance3D in body.find_children("Stripes*","MeshInstance3D",true,false):
+			band.set_surface_override_material(0,decal)
+	add_child(damage_model)
+	damage_model.setup(self,car)
 
 func _change_rims(style: int) -> void:
 	if style == _rim_style:
@@ -134,17 +141,16 @@ func paint() -> void:
 		shell.clearcoat_roughness = 0.14
 	if rim:
 		rim.albedo_color = Color(options.rim_color)
-	if stripes:
-		if not decal:
-			decal=stripes.mesh.surface_get_material(0).duplicate()
-			stripes.set_surface_override_material(0,decal)
-		decal.albedo_color=Color(options.decal)
-		stripes.visible = options.stripes
+	if decal:
+		decal.albedo_color = Color(options.decal)
+		damage_model.stripes()
+		damage_model.sync_paint()
 	_change_rims(options.rims)
 	refresh()
 
 func reset_fx() -> void:
 	_fx.clear()
+	damage_model.clear_effects()
 
 func _process(_dt: float) -> void:
 	refresh()
@@ -167,20 +173,21 @@ func refresh() -> void:
 	if steering:
 		steering.rotation.z = -vehicle.steering*4.2
 	var stop: bool = vehicle.brake>0.12 or vehicle.handbrake
-	var on: bool = vehicle.night
+	var on: bool = vehicle.night and not vehicle.wrecked
 	var back: bool = vehicle.gear<0
 	var state := int(stop)+2*int(on)+4*int(back)
 	if state==_state:
 		return
 	_state = state
-	for lamp in lamps:
-		lamp.visible = on
+	for i in lamps.size():
+		lamps[i].visible = on and not damage_model.missing("LampFL" if i==0 else "LampFR")
 	if head:
 		head.emission_energy_multiplier = 4.0 if on else 0.39
 	if tail:
 		tail.emission_energy_multiplier = 5.5 if stop else (2.0 if on else 0.43)
 	if reverse:
 		reverse.emission_energy_multiplier = 4.5 if back else 0.0
-	brake_light.visible = on and (stop or back)
+	brake_light.visible = on and (stop or back) and not (damage_model.missing("LampRL") and damage_model.missing("LampRR"))
 	brake_light.light_color = Color("fbfeff") if back else Color("ff241b")
 	brake_light.light_energy = 2.1 if stop else 1.6
+	damage_model.sync_paint()

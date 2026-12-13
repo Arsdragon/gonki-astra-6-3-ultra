@@ -19,6 +19,16 @@ func start(g) -> void:
 			Input.action_release("accelerate")
 			frame_times.sort()
 			print("Render interval 32 frames, avg=", (prev-t0)/32000.0," ms, median=",frame_times[16]*.001," ms, p95=",frame_times[30]*.001," ms, fps=",32000000.0/(prev-t0))
+		elif view=="dent":
+			g.Commands.run(g,"damage rear 12")
+		elif view=="crash":
+			g.Commands.run(g,"damage rear 35")
+		elif view=="wreck":
+			g.Commands.run(g,"wreck")
+			for i in 19:await tree.process_frame
+		elif view=="repair":
+			g.Commands.run(g,"repair")
+			g.cam.snap()
 		elif view=="gps":
 			g.nav.plan(g.world.pois.harbor)
 		elif view=="buy":

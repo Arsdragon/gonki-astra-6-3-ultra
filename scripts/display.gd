@@ -229,7 +229,7 @@ func _hud() -> void:
 	elif g.region_time>0 and g.clock>4:
 		center(w/2.-250,88,500,g.region.to_upper(),35,INK,2)
 		center(w/2.-250,86,500,g.region.to_upper(),35,LIGHT,2)
-	if ev.nearby>=0 and ev.active<0:
+	if ev.nearby>=0 and ev.active<0 and not v.wrecked:
 		var e=ev.events[ev.nearby]
 		rect(w-370,82,332,55,GLASS,6)
 		txt(w-354,106,e.label.to_upper(),17,CYAN,1)
@@ -242,10 +242,58 @@ func _hud() -> void:
 	rect(38,h-44,300,16,GLASS,3)
 	rect(38,h-44,300,4,LIME)
 	if g.speedometer:_gauge(Vector2(w-161,h-150))
-	if g.clock<11 and v.speed<60.:
+	if v.damage>0.:
+		_damage_panel(38,h-350)
+	if v.wrecked and not g.backwards:
+		_wreck_banner(w*.5,h-141)
+	elif not g.backwards and g.clock<11 and v.speed<60.:
 		keycap(w*.5-202,h-75,"WASD","Ехать",122.)
 		keycap(w*.5-73,h-75,"C","Камера",121.)
 		keycap(w*.5+55,h-75,"Esc","Управление",161.)
+
+func _zone_color(index:int) -> Color:
+	var loss:float=v.zones[index]
+	if loss<.001:return Color("849ab7")
+	return SAND.lerp(HOT,smoothstep(.12,.8,loss))
+
+func _damage_panel(x:float,y:float) -> void:
+	var severity:Color=SAND.lerp(HOT,smoothstep(.27,.8,v.damage))
+	var percent:=100 if v.wrecked else clampi(roundi(v.damage*100.),1,99)
+	rect(x,y,234,82,GLASS,8)
+	# Front faces up. Wheel indices run left to right on each axle.
+	var c:=Vector2(x+36,y+41)
+	draw_colored_polygon(PackedVector2Array([
+		c+Vector2(-15,-13),c+Vector2(-12,-27),c+Vector2(-7,-30),
+		c+Vector2(7,-30),c+Vector2(12,-27),c+Vector2(15,-13),
+		c+Vector2(9,-16),c+Vector2(-9,-16)]),_zone_color(0))
+	rect(c.x-14,c.y+17,28,12,_zone_color(1),4)
+	rect(c.x-15,c.y-11,5,27,_zone_color(2),2)
+	rect(c.x+10,c.y-11,5,27,_zone_color(3),2)
+	rect(c.x-8,c.y-9,16,21,_zone_color(4),3)
+	var lost:=0
+	for i in 4:
+		var p:=c+Vector2(-19 if i%2==0 else 19,-17 if i<2 else 18)
+		if v.lost_wheels & (1<<i):
+			lost+=1
+			draw_line(p-Vector2(4,5),p+Vector2(4,5),HOT,2.4,true)
+			draw_line(p-Vector2(-4,5),p+Vector2(-4,5),HOT,2.4,true)
+		else:rect(p.x-2,p.y-7,4,14,LIGHT,2)
+	txt(x+73,y+31,"УРОН",16,LIGHT,1)
+	txt(x+135,y+32,"%d %%"%percent,24,severity,2,83,HORIZONTAL_ALIGNMENT_RIGHT)
+	rect(x+73,y+41,145,5,FAINT,2)
+	rect(x+73,y+41,maxf(3.,145*v.damage),5,severity,2)
+	var detail:="КОЛЁС   %d / 4"%(4-lost) if lost else "R    Ремонт"
+	txt(x+73,y+68,detail,15,HOT if lost else DIM,1)
+
+func _wreck_banner(cx:float,y:float) -> void:
+	var rewind:bool=g.history.size()>2
+	var w:=456. if rewind else 352.
+	var x:=cx-w*.5
+	rect(x,y,w,108,Color("081326f0"),10)
+	for i in 3:slash(cx-163+9*i,y+17,5,24,HOT)
+	center(cx-136,y+40,300,"МАШИНА РАЗБИТА",27,LIGHT,2)
+	keycap(cx-206 if rewind else cx-115,y+56,"R","Ремонт и возврат на трассу",230.)
+	if rewind:keycap(cx+36,y+56,"Z","Перемотать",170.)
 
 func _gauge(c:Vector2) -> void:
 	draw_circle(c,123,Color("071224c9"),true,-1,true)
@@ -260,8 +308,8 @@ func _gauge(c:Vector2) -> void:
 	var y:=c.y
 	center(x,y-55.,200,v.spec.title.to_upper()+"   /   "+v.spec.tier,16,LIGHT,1)
 	center(x,y+13,200,"%03d"%roundi(v.speed*(.621371 if g.mph else 1.)),69,LIGHT,2)
-	rect(c.x-54,y+25,35,30,LIME,5)
-	center(c.x-54,y+48,35,"R" if v.gear<0 else str(v.gear),23,INK,2)
+	rect(c.x-54,y+25,35,30,HOT if v.wrecked else LIME,5)
+	center(c.x-54,y+48,35,"—" if v.gear==0 else ("R" if v.gear<0 else str(v.gear)),23,INK,2)
 	txt(c.x-8,y+47,"MPH" if g.mph else "КМ/Ч",18,LIGHT,1)
 	var label:String=SURF.get(v.surface,"ГРУНТ")
 	if v.surface=="asphalt" and v.wet>.5:label="МОКРЫЙ АСФАЛЬТ"
@@ -645,7 +693,7 @@ func _choose(delta:int,confirm:=false) -> void:
 					10:g.audio.volume=posmod(roundi(g.audio.volume*10.)+delta,11)*.1
 					11:g.sky.quality(not g.sky.high)
 					12:
-						g.v.damage=0.
+						g.repair()
 						g.notify("Ремонт завершён")
 						g.menu("")
 					13:

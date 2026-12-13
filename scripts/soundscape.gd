@@ -1,12 +1,13 @@
 extends Node
 
-# Every PCM source is synthesized by tools/synthesize_audio.py. Playback runs
-# on the audio mixer thread. The game thread only supplies envelopes and pitch.
+# PCM sources come from tools/synthesize_audio.py and tools/crash_fx_audio.py.
+# The mixer plays the samples, the game thread supplies envelopes and pitch.
 const RPM := [900, 1800, 3600, 7200]
 const ROADS := ["asphalt", "concrete", "dirt", "gravel", "grass", "sand"]
 const BIOMES := ["coast", "ridge", "mesa", "valley"]
-const LOOPS := ["wind", "skid", "scrub", "wet", "intake", "spool", "horn", "rain"]
-const FX := ["dump", "shift", "thud", "metal", "pop", "notice", "best", "thunder", "beep"]
+const LOOPS := ["wind", "skid", "scrub", "wet", "intake", "spool", "horn", "rain", "crash_fire"]
+const FX := ["dump", "shift", "thud", "metal", "pop", "notice", "best", "thunder", "beep",
+	"crash_crush", "crash_shatter"]
 const TURBO := [0, 3, 5, 6, 7]
 const ROOT := "res://assets/audio/"
 const MIN_GAIN := 0.0001
@@ -31,6 +32,9 @@ var _clutch := 0.0
 var _dump_timer := 0.0
 var _bump_timer := 0.0
 var _impact_timer := 0.0
+var _pending_hit := 0.0
+var _last_damage := 0.0
+var _fire_timer := 0.0
 var _thunder_timer := -1.0
 var _next_flash := -1.0
 var _last_bump := 0.0
@@ -49,7 +53,17 @@ var volume := 0.82:
 			horn_3d.volume_linear = TRIM * volume * float(horn_3d.get_meta("gain", 0.0))
 
 func setup(vehicle: Node3D, terrain: Variant, climate: Variant) -> void:
+	if is_instance_valid(_car):
+		if _car.has_signal("crashed") and _car.is_connected("crashed", _on_crashed):
+			_car.disconnect("crashed", _on_crashed)
+		if _car.has_signal("repaired") and _car.is_connected("repaired", _reset_damage):
+			_car.disconnect("repaired", _reset_damage)
 	_car = vehicle
+	if vehicle.has_signal("crashed"):
+		vehicle.connect("crashed", _on_crashed)
+	if vehicle.has_signal("repaired"):
+		vehicle.connect("repaired", _reset_damage)
+	_reset_damage()
 	_world = terrain
 	_weather = climate
 	_model = -1
@@ -125,6 +139,8 @@ func horn(pos: Vector3) -> void:
 			return
 
 func _switch_car() -> void:
+	if _model >= 0:
+		_reset_damage()
 	_model = clampi(_car.index, 0, 9)
 	_tone = _car.spec.tone
 	_turbo = _model in TURBO
@@ -141,7 +157,52 @@ func _switch_car() -> void:
 		p.stream = _samples["motor_%d_%d" % [_model, RPM[i]]]
 		_gains[key] = 0.0
 
+func _on_crashed(_point: Vector3, _normal: Vector3, severity: float, _zone: int) -> void:
+	# Multiple contact points can be reported before the next mix update.
+	_pending_hit = maxf(_pending_hit, clampf(severity, 0.0, 1.0))
+
+func _reset_damage() -> void:
+	_pending_hit = 0.0
+	_impact_timer = 0.0
+	_last_damage = 0.0
+	_fire_timer = 0.0
+	if _tracks.has("crash_fire"):
+		_tracks["crash_fire"].stop()
+		_gains["crash_fire"] = 0.0
+		for p: AudioStreamPlayer in _hits:
+			if p.stream in [_samples["crash_crush"], _samples["crash_shatter"], _samples["metal"]]:
+				p.stop()
+
+func _damage_audio(dt: float) -> void:
+	var damage: float = _car.damage if "damage" in _car else 0.0
+	if damage < _last_damage:
+		# Rewinding can restore a partly damaged car without a repair event.
+		_reset_damage()
+		_last_impact = _car.impact
+	var destroyed := damage >= 1.0 and _last_damage < 1.0
+	if destroyed:
+		_fire_timer = 6.0
+		_pending_hit = 1.0
+	if _pending_hit > 0.0 and (destroyed or _impact_timer <= 0.0):
+		var strength := _pending_hit
+		_play("crash_crush", 0.18 + 0.47 * strength, _random.randf_range(1.02, 1.24) - 0.24 * strength)
+		if strength >= 0.38:
+			_play("crash_shatter", 0.34 * strength, _random.randf_range(0.84, 1.12))
+		_impact_timer = 0.14
+	_pending_hit = 0.0
+	_last_damage = damage
+	var fire := _fire_timer > 0.0
+	_envelope("crash_fire", 0.24 if fire else 0.0, 1.0, dt, 12.0 if fire else 5.5)
+	_fire_timer = maxf(_fire_timer - dt, 0.0)
+
 func _motor(dt: float) -> void:
+	if _last_damage >= 1.0:
+		_gear = _car.gear
+		_load = 0.0
+		_rpm = 900.0
+		for key: String in ["bank0", "bank1", "bank2", "bank3", "intake", "spool", "horn"]:
+			_envelope(key, 0.0, _tracks[key].pitch_scale, dt, 44.0)
+		return
 	var throttle: float = _car.throttle
 	var shifted: bool = _car.gear != _gear
 	var level := clampf(_rpm / _car.redline, 0.0, 1.0)
@@ -189,7 +250,6 @@ func _road(dt: float, speed: float) -> void:
 	_envelope("skid", 0.29 * spin if paved else 0.0, tone, dt)
 	_envelope("scrub", 0.35 * spin if not paved else 0.0, tone, dt)
 	_bump_timer -= dt
-	_impact_timer -= dt
 	if _car.impact > _last_impact + 0.08 and _impact_timer < 0.0:
 		_play("metal", 0.25 + 0.43 * _car.impact, _random.randf_range(0.79, 1.19))
 		_impact_timer = 0.19
@@ -230,6 +290,8 @@ func _process(delta: float) -> void:
 	if _model != _car.index:
 		_switch_car()
 	_elapsed += delta
+	_impact_timer -= delta
+	_damage_audio(delta)
 	_motor(delta)
 	_road(delta, _car.speed)
 	_landscape(delta, _car.speed)

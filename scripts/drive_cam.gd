@@ -12,6 +12,7 @@ var _mouse := Vector2.ZERO
 var _clock := 0.0
 var _arm := 20.0
 var _previous := -1
+var _wreck_view := 0.0
 var _blend := 0.0
 var _start := Transform3D.IDENTITY
 var _start_fov := 58.0
@@ -43,7 +44,7 @@ func snap() -> void:
 func _process(dt: float) -> void:
 	if not enabled or not vehicle or not vehicle.spec:
 		return
-	if Input.is_action_just_pressed("cam_next"):
+	if not vehicle.wrecked and Input.is_action_just_pressed("cam_next"):
 		mode = (mode+1)%4
 	_update(minf(dt,0.2),false)
 
@@ -54,8 +55,11 @@ func _update(dt: float, jump: bool) -> void:
 	var size: Vector3 = s.dimensions
 	var speed := smoothstep(15.0,310.0,vehicle.speed)
 	var braking: float = vehicle.brake
-	if mode != _previous:
-		_previous = mode
+	var current_mode := 4 if vehicle.wrecked else mode
+	var wreck_goal := 1.0 if vehicle.wrecked else 0.0
+	_wreck_view = wreck_goal if jump else move_toward(_wreck_view,wreck_goal,dt*(1.56 if vehicle.wrecked else 5.0))
+	if current_mode != _previous:
+		_previous = current_mode
 		_start = t.affine_inverse()*global_transform
 		_start_fov = fov
 		_blend = 1.0
@@ -66,9 +70,12 @@ func _update(dt: float, jump: bool) -> void:
 	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
 		_mouse = _mouse.lerp(Vector2.ZERO,1.0-exp(-dt*7.0))
 	var yaw_target := (PI if back else look*1.42+_mouse.x)
-	if mode==2 and not back:
+	if vehicle.wrecked and not back:
+		var side_sign := -1.0 if vehicle.zones[2]>vehicle.zones[3] else 1.0
+		yaw_target += side_sign*(1.17 if vehicle.zones[0]>=vehicle.zones[1] else 1.48)*_wreck_view
+	if current_mode==2 and not back:
 		yaw_target = clampf(yaw_target,-1.46,1.46)
-	_yaw = lerp_angle(_yaw,yaw_target,1.0-exp(-dt*16.0))
+	_yaw = yaw_target if jump else lerp_angle(_yaw,yaw_target,1.0-exp(-dt*16.0))
 	_pitch = lerpf(_pitch,_mouse.y,1.0-exp(-dt*12.0))
 	_clock += dt
 	var aim := -basis.z
@@ -81,21 +88,23 @@ func _update(dt: float, jump: bool) -> void:
 	_heading = _heading.slerp(aim,follow).normalized()
 	var view := Transform3D.IDENTITY
 	var lens := 55.0
-	if mode==0 or back:
+	if current_mode==0 or back or vehicle.wrecked:
 		var dir := _heading.rotated(Vector3.UP,_yaw)
 		var side := dir.cross(Vector3.UP).normalized()
 		dir = dir.rotated(side,_pitch)
 		var mount := t.origin + Vector3.UP*clampf(size.y*0.71,0.8,1.37)
 		var offset := -dir*(size.z*0.5+3.98 + maxf(0,size.y-1.25)*1.04 + speed*0.51 - braking*0.12) + Vector3.UP*(1.12+0.17*speed)
+		mount.y -= .32*_wreck_view
+		offset = offset.lerp(-dir*(size.z*.5+3.6)+Vector3.UP*1.85,_wreck_view)
 		_ray.from = mount
 		_ray.to = mount+offset
 		var hit := get_world_3d().direct_space_state.intersect_ray(_ray)
 		var distance := offset.length() if hit.is_empty() else maxf(0.28,mount.distance_to(hit.position)-0.24)
 		_arm = minf(distance,_arm+dt*10.0)
 		var eye := mount + offset.normalized()*_arm
-		var target := mount + dir*6.0 - Vector3.UP*0.19
+		var target := mount + dir*(6.0-5.95*_wreck_view) - Vector3.UP*.19*(1.0-_wreck_view)
 		view = Transform3D(Basis.looking_at(target-eye),eye)
-		lens = 55.0+10.0*speed
+		lens = lerpf(55.0+10.0*speed,42.,_wreck_view)
 	else:
 		var tilt := -0.038
 		var point := Vector3.ZERO
