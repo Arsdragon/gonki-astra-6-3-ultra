@@ -1,0 +1,10 @@
+4107cff Start project and verify isolated BlenderMCP pipeline
+8c749b8 Author and inspect Astra in BlenderMCP and Godot
+684e3ae Add nine distinct bodies and refine the sports trim
+664c0fb Build surface-driven chassis, gearing and repeatable dyno
+779828e Bake connected 46 km spline graph, cuts and banked surface map
+c77bc38 Stream terrain, road furniture and settlements across four biomes
+64d38c1 Connect free roam to lane AI, weather, camera, roadside records and routes
+69ad92f Ship Russian UI, photo tools, tuning, persistence, procedural sound and scripted QA
+b3c9d50 Refine livery, overtake logic, graphics presets, lens, map and gamepad checks
+d4f8814 Add run and rebuild instructions, measurement logs and visual checks

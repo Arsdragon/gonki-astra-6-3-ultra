@@ -1,0 +1,29 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.305 - Forward+ - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
+
+SOLARA READY Astra at (1583.188, 19.71944, 1435.979) | road samples 11672
+FRAME 5 duration 174.012 ms FPS 1.0 draws 417.0 tris 219944.0
+FRAME 6 duration 155.798 ms FPS 1.0 draws 417.0 tris 219972.0
+FRAME 7 duration 150.53 ms FPS 1.0 draws 415.0 tris 219948.0
+FRAME 8 duration 172.708 ms FPS 5.0 draws 415.0 tris 220026.0
+FRAME 9 duration 173.26 ms FPS 5.0 draws 415.0 tris 220044.0
+FRAME 10 duration 175.146 ms FPS 5.0 draws 413.0 tris 209716.0
+FRAME 11 duration 172.61 ms FPS 5.0 draws 415.0 tris 209740.0
+FRAME 12 duration 171.955 ms FPS 5.0 draws 415.0 tris 209758.0
+FRAME 13 duration 173.617 ms FPS 5.0 draws 415.0 tris 210168.0
+FRAME 14 duration 164.515 ms FPS 6.0 draws 415.0 tris 210150.0
+FRAME 15 duration 176.321 ms FPS 6.0 draws 415.0 tris 210150.0
+FRAME 16 duration 167.838 ms FPS 6.0 draws 415.0 tris 210168.0
+FRAME 17 duration 155.692 ms FPS 6.0 draws 415.0 tris 210168.0
+FRAME 18 duration 160.044 ms FPS 6.0 draws 415.0 tris 210168.0
+FRAME 19 duration 172.506 ms FPS 6.0 draws 416.0 tris 210196.0
+FRAME 20 duration 170.894 ms FPS 6.0 draws 416.0 tris 210196.0
+FRAME 21 duration 147.775 ms FPS 6.0 draws 416.0 tris 210274.0
+FRAME 22 duration 166.304 ms FPS 6.0 draws 415.0 tris 210426.0
+FRAME 23 duration 171.738 ms FPS 6.0 draws 416.0 tris 211452.0
+FRAME 24 duration 154.682 ms FPS 6.0 draws 416.0 tris 211452.0
+FRAME 25 duration 181.471 ms FPS 6.0 draws 418.0 tris 212612.0
+FRAME 26 duration 157.741 ms FPS 6.0 draws 418.0 tris 212900.0
+FRAME 27 duration 160.765 ms FPS 6.0 draws 418.0 tris 212882.0
+FRAME 28 duration 184.248 ms FPS 6.0 draws 418.0 tris 212882.0
+PERF (1280, 720) forward_plus mean_ms 167.17375 mean_fps 5.98180037236707 p95_ms 181.471 static_bytes 152171392.0

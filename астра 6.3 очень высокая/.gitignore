@@ -1,0 +1,10 @@
+.godot/
+*.blend[0-9]*
+*backup*
+*.tmp
+*.exe
+*.pck
+*.zip
+__pycache__/
+export/
+.opus-5.5-forza-godot-runs/*/*.blend
