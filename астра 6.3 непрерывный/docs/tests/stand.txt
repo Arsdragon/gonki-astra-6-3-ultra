@@ -1,0 +1,28 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WARNING: Jolt Physics job system exceeded the maximum number of jobs. This should not happen. Please report this. Waiting for jobs to become available...
+     at: CreateJob (modules/jolt_physics/spaces/jolt_job_system.cpp:123)
+VehicleBody3D / 24 s / 100 km/h in 3.25 peak 159.912281799316 position (0.000013, 0.372192, 910.616)
+Acceleration { "model": "Pico", &"t100": 6.46, &"vmax": 226.6, &"veer": 0.0, &"contact_ticks": 5550, &"test_ticks": 5550, &"top_gear": 6 }
+SUMMARY {"braking":38.3,"contact_ticks":5550,"gravel_45":45.7,"jump_air":1.27,"jump_up":1.0,"jump_y":0.0,"model":"Pico","skid_g":1.15,"skid_peak":1.16,"t100":6.46,"test_ticks":5550,"top_gear":6,"veer":0.0,"vmax":226.6}
+Acceleration { "model": "Vesper", &"t100": 7.49, &"vmax": 212.8, &"veer": 0.0, &"contact_ticks": 5550, &"test_ticks": 5550, &"top_gear": 6 }
+SUMMARY {"braking":40.9,"contact_ticks":5550,"gravel_45":40.2,"jump_air":1.26,"jump_up":1.0,"jump_y":0.01,"model":"Vesper","skid_g":1.07,"skid_peak":1.11,"t100":7.49,"test_ticks":5550,"top_gear":6,"veer":0.0,"vmax":212.8}
+Acceleration { "model": "Ferro", &"t100": 5.34, &"vmax": 268.8, &"veer": 0.0, &"contact_ticks": 5550, &"test_ticks": 5550, &"top_gear": 6 }
+SUMMARY {"braking":38.6,"contact_ticks":5550,"gravel_45":45.5,"jump_air":1.27,"jump_up":1.0,"jump_y":0.0,"model":"Ferro","skid_g":0.99,"skid_peak":1.5,"t100":5.34,"test_ticks":5550,"top_gear":6,"veer":0.0,"vmax":268.8}
+Acceleration { "model": "Strale", &"t100": 4.53, &"vmax": 296.3, &"veer": 0.0, &"contact_ticks": 5550, &"test_ticks": 5550, &"top_gear": 7 }
+SUMMARY {"braking":32.9,"contact_ticks":5550,"gravel_45":57.1,"jump_air":1.27,"jump_up":1.0,"jump_y":0.0,"model":"Strale","skid_g":1.24,"skid_peak":1.24,"t100":4.53,"test_ticks":5550,"top_gear":7,"veer":0.0,"vmax":296.3}
+Acceleration { "model": "Caligo", &"t100": 2.96, &"vmax": 316.0, &"veer": 0.0, &"contact_ticks": 5550, &"test_ticks": 5550, &"top_gear": 8 }
+SUMMARY {"braking":35.1,"contact_ticks":5550,"gravel_45":98.8,"jump_air":1.27,"jump_up":1.0,"jump_y":0.0,"model":"Caligo","skid_g":1.22,"skid_peak":1.22,"t100":2.96,"test_ticks":5550,"top_gear":8,"veer":0.0,"vmax":316.0}
+Acceleration { "model": "Mirra", &"t100": 2.4, &"vmax": 357.3, &"veer": 0.0, &"contact_ticks": 5550, &"test_ticks": 5550, &"top_gear": 7 }
+SUMMARY {"braking":32.5,"contact_ticks":5550,"gravel_45":108.0,"jump_air":1.27,"jump_up":1.0,"jump_y":0.0,"model":"Mirra","skid_g":1.36,"skid_peak":1.37,"t100":2.4,"test_ticks":5550,"top_gear":7,"veer":0.0,"vmax":357.3}
+Acceleration { "model": "Riva", &"t100": 3.18, &"vmax": 241.5, &"veer": 0.0, &"contact_ticks": 5550, &"test_ticks": 5550, &"top_gear": 6 }
+SUMMARY {"braking":36.4,"contact_ticks":5550,"gravel_45":120.2,"jump_air":1.26,"jump_up":1.0,"jump_y":0.0,"model":"Riva","skid_g":1.21,"skid_peak":1.21,"t100":3.18,"test_ticks":5550,"top_gear":6,"veer":0.0,"vmax":241.5}
+Acceleration { "model": "Skarn", &"t100": 4.45, &"vmax": 206.5, &"veer": 0.0, &"contact_ticks": 5550, &"test_ticks": 5550, &"top_gear": 7 }
+SUMMARY {"braking":41.2,"contact_ticks":5550,"gravel_45":96.3,"jump_air":1.25,"jump_up":1.0,"jump_y":0.01,"model":"Skarn","skid_g":1.21,"skid_peak":1.21,"t100":4.45,"test_ticks":5550,"top_gear":7,"veer":0.0,"vmax":206.5}
+Acceleration { "model": "Bison", &"t100": 4.68, &"vmax": 202.8, &"veer": 0.0, &"contact_ticks": 5550, &"test_ticks": 5550, &"top_gear": 6 }
+SUMMARY {"braking":42.4,"contact_ticks":5550,"gravel_45":90.5,"jump_air":1.25,"jump_up":1.0,"jump_y":0.01,"model":"Bison","skid_g":1.14,"skid_peak":1.19,"t100":4.68,"test_ticks":5550,"top_gear":6,"veer":0.0,"vmax":202.8}
+Acceleration { "model": "Lido", &"t100": 6.92, &"vmax": 188.7, &"veer": 0.0, &"contact_ticks": 5550, &"test_ticks": 5550, &"top_gear": 5 }
+SUMMARY {"braking":39.8,"contact_ticks":5550,"gravel_45":43.7,"jump_air":1.27,"jump_up":1.0,"jump_y":0.01,"model":"Lido","skid_g":1.06,"skid_peak":1.36,"t100":6.92,"test_ticks":5550,"top_gear":5,"veer":0.0,"vmax":188.7}
+Crash 0.64487708440618 damage ["Bumper_F", "Lights_F", "Hood", "Panel_FR", "Panel_FL", "Glass_F", "Mirror_L", "Mirror_R", "Glass_L", "Glass_R"] debris 7 state (-0.000011, 0.107044, -26.36516)
+Total 1.0 damage ["Bumper_F", "Lights_F", "Hood", "Panel_FR", "Panel_FL", "Glass_F", "Mirror_L", "Mirror_R", "Glass_L", "Glass_R", "Bumper_R", "Hatch", "Lights_R", "Lights_Reverse", "Door_R", "Door_L", "Spoiler", "Panel_RR", "Panel_RL", "Glass_Back", "Sill_L", "Sill_R", "Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR"] debris 22
+CHECKS 94 failed 0

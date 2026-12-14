@@ -1,0 +1,37 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Atlas / 15 roads / 54678.2 m / 46 junctions
+Road graph loaded in 147
+Terrain ready at 1132
+Roadworks / 220 batches / 4 portals / 1816 guard segments
+Road kit / 7548 props, 661 groups, 192 labels, 201 light anchors
+Habitat / 112081 placements, 5346 clusters, 374 resident / 18 near solids
+Village kit / 637 placements / 269 groups / 1327 shapes / 6 turbines / 12 boats
+Road activities / 37 sites / 46 detection volumes
+LINEFALL free drive / 2328 ms (356.0285, 33.6611, 832.5536) / Strale saved false
+valley pos (356.0295, 33.54892, 832.5529) drift 0.11 contacts 4 tilt 0.99989420175552 damage 0.0
+mountain pos (-1709.879, 168.2941, -691.5495) drift 0.11 contacts 4 tilt 0.99872249364853 damage 0.0
+canyon pos (-1511.994, 68.76669, 1734.809) drift 0.11 contacts 4 tilt 0.99978488683701 damage 0.0
+coast pos (1343.624, 22.37618, -578.1165) drift 0.11 contacts 4 tilt 0.99974209070206 damage 0.0
+crash pos (1211.466, 29.3757, 1334.033) drift 0.22 contacts 4 tilt 0.99999982118607 damage 0.0
+highway pos (-1225.696, 68.71481, 1559.642) drift 0.11 contacts 4 tilt 0.99998867511749 damage 0.0
+loop pos (370.4482, 31.00103, 1679.053) drift 0.11 contacts 4 tilt 0.99997687339783 damage 0.0
+pass pos (-1656.072, 93.84157, -7.446224) drift 0.11 contacts 4 tilt 0.99924957752228 damage 0.0
+tunnel pos (-859.0824, 212.7326, -995.3016) drift 0.11 contacts 4 tilt 0.99858593940735 damage 0.0
+bridge pos (1698.65, 20.5441, -353.9321) drift 0.11 contacts 4 tilt 0.99977821111679 damage 0.0
+lighthouse pos (1737.721, 31.50485, -1601.871) drift 0.11 contacts 4 tilt 0.99994766712189 damage 0.0
+harbor pos (1551.447, 27.6861, -1389.775) drift 0.11 contacts 4 tilt 0.99907565116882 damage 0.0
+village pos (-88.97588, 50.63482, 716.2823) drift 0.11 contacts 4 tilt 0.99999994039536 damage 0.0
+ruins pos (-1069.597, 224.261, -1219.438) drift 0.23 contacts 4 tilt 0.99461776018143 damage 0.0
+windfarm pos (437.5227, 32.23961, 633.1319) drift 0.11 contacts 4 tilt 1.0 damage 0.0
+festival pos (433.9011, 31.77055, 730.4857) drift 0.22 contacts 4 tilt 0.99999982118607 damage 0.0
+gravel pos (-566.9503, 198.6189, -859.6511) drift 0.12 contacts 4 tilt 0.99712717533112 damage 0.0
+dirt pos (-842.2488, 65.81657, 1455.217) drift 0.11 contacts 4 tilt 0.99973970651627 damage 0.0
+jump pos (604.378, 33.27118, 1071.252) drift 0.07 contacts 4 tilt 0.99963885545731 damage 0.0
+fuel pos (-1506.518, 68.87077, 1732.438) drift 0.11 contacts 4 tilt 0.99979025125504 damage 0.0
+cafe pos (849.8364, 38.14166, -1022.365) drift 0.11 contacts 4 tilt 0.99983763694763 damage 0.0
+pier pos (1707.0, 2.036975, -1255.0) drift 0.22 contacts 4 tilt 0.99999988079071 damage 0.0
+farm pos (-65.08416, 42.78777, 1349.697) drift 0.11 contacts 4 tilt 0.99968820810318 damage 0.0
+vista pos (-737.7575, 210.4535, -1213.44) drift 0.22 contacts 4 tilt 0.99999982118607 damage 0.0
+Gate passage (-1058.812, 226.985, -1257.901) delta 40.0388793945312 damage 0.0
+SITES 34/34

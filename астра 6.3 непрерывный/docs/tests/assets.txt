@@ -1,0 +1,8 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FILES cars 10 expected 10
+FILES traffic 6 expected 6
+FILES settlements 43 expected 43
+FILES props 20 expected 20
+FILES nature 22 expected 22
+ASSETS 101 MESHES 580 MATERIAL SLOTS 2073 TRIANGLES 474319 FAILURES 0

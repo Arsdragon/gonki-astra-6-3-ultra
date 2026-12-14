@@ -1,0 +1,65 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Atlas / 15 roads / 54678.2 m / 46 junctions
+Road graph loaded in 47
+Terrain ready at 533
+Roadworks / 220 batches / 4 portals / 1816 guard segments
+Road kit / 7548 props, 661 groups, 192 labels, 201 light anchors
+Habitat / 112081 placements, 5346 clusters, 374 resident / 18 near solids
+Village kit / 637 placements / 269 groups / 1327 shapes / 6 turbines / 12 boats
+Road activities / 37 sites / 46 detection volumes
+LINEFALL free drive / 1618 ms (356.0285, 33.6611, 832.5536) / Strale saved false
+WARM / memory MiB 183.48 ground nodes 414 initial pose (326.5345, 31.37326, 1702.37)
+SAMPLE {"gates":0,"groups":275,"km":-1,"kmh":142.8,"mem_MiB":186.01,"nodes":2765,"t":6.95,"tile":20}
+SAMPLE {"gates":0,"groups":275,"km":0,"kmh":142.9,"mem_MiB":186.01,"nodes":2765,"t":6.96,"tile":20}
+START crown tick 696
+SAMPLE {"gates":4,"groups":273,"km":1,"kmh":262.3,"mem_MiB":189.48,"nodes":2773,"t":23.86,"tile":25}
+SAMPLE {"gates":8,"groups":193,"km":2,"kmh":141.7,"mem_MiB":187.31,"nodes":2675,"t":40.72,"tile":16}
+SAMPLE {"gates":12,"groups":253,"km":3,"kmh":69.4,"mem_MiB":189.63,"nodes":2749,"t":68.47,"tile":25}
+SAMPLE {"gates":16,"groups":270,"km":4,"kmh":127.7,"mem_MiB":188.79,"nodes":2763,"t":99.71,"tile":20}
+SAMPLE {"gates":21,"groups":275,"km":5,"kmh":201.7,"mem_MiB":190.55,"nodes":2785,"t":120.62,"tile":25}
+SAMPLE {"gates":25,"groups":339,"km":6,"kmh":76.9,"mem_MiB":191.11,"nodes":2846,"t":142.84,"tile":25}
+SAMPLE {"gates":29,"groups":234,"km":7,"kmh":136.2,"mem_MiB":189.75,"nodes":2757,"t":163.54,"tile":20}
+SAMPLE {"gates":33,"groups":296,"km":8,"kmh":216.3,"mem_MiB":191.77,"nodes":2834,"t":185.71,"tile":25}
+SAMPLE {"gates":37,"groups":258,"km":9,"kmh":188.4,"mem_MiB":191.54,"nodes":2790,"t":209.49,"tile":25}
+SAMPLE {"gates":42,"groups":216,"km":10,"kmh":206.8,"mem_MiB":191.19,"nodes":2730,"t":233.75,"tile":25}
+SAMPLE {"gates":46,"groups":215,"km":11,"kmh":180.8,"mem_MiB":191.22,"nodes":2739,"t":257.24,"tile":25}
+SAMPLE {"gates":50,"groups":164,"km":12,"kmh":213.0,"mem_MiB":188.7,"nodes":2684,"t":281.69,"tile":15}
+SAMPLE {"gates":54,"groups":270,"km":13,"kmh":275.4,"mem_MiB":190.24,"nodes":2808,"t":295.75,"tile":20}
+SAMPLE {"gates":59,"groups":299,"km":14,"kmh":273.5,"mem_MiB":189.88,"nodes":2831,"t":309.0,"tile":20}
+SAMPLE {"gates":63,"groups":204,"km":15,"kmh":155.8,"mem_MiB":190.5,"nodes":2707,"t":328.98,"tile":25}
+SAMPLE {"gates":67,"groups":140,"km":16,"kmh":150.3,"mem_MiB":189.1,"nodes":2617,"t":351.85,"tile":20}
+SAMPLE {"gates":71,"groups":243,"km":17,"kmh":141.9,"mem_MiB":190.09,"nodes":2717,"t":374.36,"tile":21}
+SAMPLE {"gates":75,"groups":261,"km":18,"kmh":203.4,"mem_MiB":190.83,"nodes":2764,"t":397.27,"tile":25}
+SAMPLE {"gates":80,"groups":208,"km":19,"kmh":231.8,"mem_MiB":190.83,"nodes":2744,"t":420.37,"tile":25}
+SAMPLE {"gates":84,"groups":191,"km":20,"kmh":180.1,"mem_MiB":189.66,"nodes":2710,"t":443.38,"tile":20}
+SAMPLE {"gates":88,"groups":296,"km":21,"kmh":233.6,"mem_MiB":190.02,"nodes":2824,"t":460.34,"tile":20}
+FINISH 07:35.43 seconds 455.43 gates 90 best true credits 4445
+REPEAT memory MiB 190.24 gates 90
+START crown tick 47009
+SAMPLE {"gates":93,"groups":265,"km":22,"kmh":250.5,"mem_MiB":191.24,"nodes":2772,"t":485.07,"tile":25}
+SAMPLE {"gates":97,"groups":201,"km":23,"kmh":184.0,"mem_MiB":189.82,"nodes":2685,"t":500.77,"tile":20}
+SAMPLE {"gates":102,"groups":248,"km":24,"kmh":128.7,"mem_MiB":191.19,"nodes":2750,"t":526.69,"tile":25}
+SAMPLE {"gates":106,"groups":271,"km":25,"kmh":97.9,"mem_MiB":191.36,"nodes":2771,"t":557.51,"tile":25}
+SAMPLE {"gates":110,"groups":258,"km":26,"kmh":189.9,"mem_MiB":190.73,"nodes":2771,"t":581.21,"tile":20}
+SAMPLE {"gates":114,"groups":348,"km":27,"kmh":99.7,"mem_MiB":191.84,"nodes":2845,"t":600.72,"tile":21}
+SAMPLE {"gates":118,"groups":262,"km":28,"kmh":174.3,"mem_MiB":191.34,"nodes":2791,"t":623.6,"tile":20}
+SAMPLE {"gates":123,"groups":292,"km":29,"kmh":234.1,"mem_MiB":192.59,"nodes":2833,"t":646.72,"tile":25}
+SAMPLE {"gates":127,"groups":266,"km":30,"kmh":195.0,"mem_MiB":192.55,"nodes":2803,"t":670.09,"tile":25}
+SAMPLE {"gates":131,"groups":199,"km":31,"kmh":188.6,"mem_MiB":191.93,"nodes":2710,"t":694.38,"tile":24}
+SAMPLE {"gates":135,"groups":231,"km":32,"kmh":145.1,"mem_MiB":192.1,"nodes":2755,"t":717.38,"tile":25}
+SAMPLE {"gates":140,"groups":157,"km":33,"kmh":187.8,"mem_MiB":189.48,"nodes":2669,"t":742.37,"tile":15}
+SAMPLE {"gates":144,"groups":264,"km":34,"kmh":272.8,"mem_MiB":190.95,"nodes":2801,"t":757.08,"tile":20}
+SAMPLE {"gates":148,"groups":297,"km":35,"kmh":271.6,"mem_MiB":190.53,"nodes":2833,"t":770.33,"tile":20}
+SAMPLE {"gates":152,"groups":196,"km":36,"kmh":145.1,"mem_MiB":189.63,"nodes":2695,"t":788.74,"tile":17}
+SAMPLE {"gates":156,"groups":189,"km":37,"kmh":190.3,"mem_MiB":190.99,"nodes":2679,"t":812.08,"tile":25}
+SAMPLE {"gates":161,"groups":242,"km":38,"kmh":118.1,"mem_MiB":191.21,"nodes":2716,"t":833.63,"tile":25}
+SAMPLE {"gates":165,"groups":236,"km":39,"kmh":179.2,"mem_MiB":191.29,"nodes":2727,"t":857.84,"tile":25}
+SAMPLE {"gates":169,"groups":232,"km":40,"kmh":214.4,"mem_MiB":191.42,"nodes":2765,"t":881.3,"tile":25}
+SAMPLE {"gates":173,"groups":165,"km":41,"kmh":140.9,"mem_MiB":188.88,"nodes":2666,"t":903.47,"tile":15}
+SAMPLE {"gates":178,"groups":308,"km":42,"kmh":217.2,"mem_MiB":190.64,"nodes":2839,"t":921.29,"tile":20}
+FINISH 07:35.43 seconds 455.43 gates 90 best false credits 7665
+GAME LAP meters 42663.62 / completed 2 / gates 180 / damage 0.0 max kmh 275.5 deviation 2.73m height err 1.458 air 1.08
+TILES built 1086 max 25 gap samples 0 nodes at finish 423 RAM start 183.48 min 186.01 max 192.59 finish 190.54
+NON-RENDERING ticks 92626 wall_s 149.323 ms median 1.05599999427795 p95 2.99000000953674 p99 23.1870002746582 max 47.435 at tick 34279
+FULL LAP FAILURES 0

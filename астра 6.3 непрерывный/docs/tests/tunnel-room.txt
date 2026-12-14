@@ -1,0 +1,31 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+Atlas / 15 roads / 54678.2 m / 46 junctions
+Road graph loaded in 91
+Terrain ready at 595
+Roadworks / 220 batches / 4 portals / 1816 guard segments
+Road kit / 7548 props, 661 groups, 192 labels, 201 light anchors
+Habitat / 112081 placements, 5346 clusters, 374 resident / 18 near solids
+Village kit / 637 placements / 269 groups / 1327 shapes / 6 turbines / 12 boats
+Road activities / 37 sites / 46 detection volumes
+LINEFALL free drive / 1564 ms (356.0285, 33.6611, 832.5536) / Strale saved false
+EVENT pass 1 d 8803.69 frame 87.29 ms / cabin false headlights false lamps 3
+EVENT pass 1 d 8807.63 frame 82.69 ms / cabin false headlights false lamps 3
+EVENT pass 1 d 8812.09 frame 100.7 ms / cabin true headlights true lamps 3
+EVENT pass 1 d 8817.06 frame 1456.98 ms / cabin true headlights true lamps 3
+EVENT pass 1 d 8822.07 frame 90.94 ms / cabin true headlights true lamps 3
+EVENT pass 1 d 8827.1 frame 114.92 ms / cabin true headlights true lamps 3
+EVENT pass 1 d 8882.06 frame 394.09 ms / cabin true headlights true lamps 3
+EVENT pass 1 d 8959.21 frame 463.29 ms / cabin true headlights true lamps 3
+PASS 1 frames 63 median 100.231 p95 189.973 peak 1456.979 at 8817.06480659242 damage 0.0 d 8984.22308917041
+EVENT pass 2 d 8803.66 frame 101.77 ms / cabin false headlights false lamps 3
+EVENT pass 2 d 8808.59 frame 130.06 ms / cabin false headlights false lamps 3
+EVENT pass 2 d 8813.55 frame 92.21 ms / cabin true headlights true lamps 3
+EVENT pass 2 d 8818.04 frame 95.21 ms / cabin true headlights true lamps 3
+EVENT pass 2 d 8822.54 frame 92.73 ms / cabin true headlights true lamps 3
+EVENT pass 2 d 8827.07 frame 93.72 ms / cabin true headlights true lamps 3
+PASS 2 frames 64 median 95.209 p95 122.234 peak 135.099 at 8731.1509954154 damage 0.0 d 8985.25699932571
+TEST FAILED false

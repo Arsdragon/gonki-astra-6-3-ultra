@@ -1,0 +1,23 @@
+Checking import
+OK import warnings 0
+Checking main
+OK main warnings 0
+Checking assets
+OK assets warnings 0
+Checking mesh_check
+OK mesh_check warnings 0
+Checking ui_check
+OK ui_check warnings 0
+Checking input_drive
+OK input_drive warnings 0
+Checking state_check
+OK state_check warnings 0
+Checking effects_check
+OK effects_check warnings 0
+Checking climate_check
+OK climate_check warnings 0
+Checking wall_test
+OK wall_test warnings 0
+Checking footage
+OK footage warnings 0
+Failed checks 0

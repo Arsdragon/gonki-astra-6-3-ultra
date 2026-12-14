@@ -1,0 +1,33 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+Atlas / 15 roads / 54678.2 m / 46 junctions
+Road graph loaded in 109
+Terrain ready at 611
+Roadworks / 220 batches / 4 portals / 1816 guard segments
+Road kit / 7548 props, 661 groups, 192 labels, 201 light anchors
+Habitat / 112081 placements, 5346 clusters, 374 resident / 18 near solids
+Village kit / 637 placements / 269 groups / 1327 shapes / 6 turbines / 12 boats
+Road activities / 37 sites / 46 detection volumes
+LINEFALL free drive / 1545 ms (356.0285, 33.6611, 832.5536) / Strale saved false
+EVENT pass 1 d 8802.21 frame 87.17 ms / cabin false headlights false lamps 3
+EVENT pass 1 d 8806.15 frame 82.46 ms / cabin false headlights false lamps 3
+EVENT pass 1 d 8810.6 frame 84.41 ms / cabin true headlights true lamps 3
+EVENT pass 1 d 8815.07 frame 91.9 ms / cabin true headlights true lamps 3
+EVENT pass 1 d 8820.06 frame 106.12 ms / cabin true headlights true lamps 3
+EVENT pass 1 d 8824.58 frame 89.93 ms / cabin true headlights true lamps 3
+EVENT pass 1 d 8829.11 frame 87.26 ms / cabin true headlights true lamps 3
+EVENT pass 1 d 8884.19 frame 394.37 ms / cabin true headlights true lamps 3
+EVENT pass 1 d 8923.61 frame 429.61 ms / cabin true headlights true lamps 3
+EVENT pass 1 d 8960.31 frame 422.0 ms / cabin true headlights true lamps 3
+PASS 1 frames 64 median 95.582 p95 124.483 peak 429.613 at 8923.61121047731 damage 0.0 d 8985.82626433368
+EVENT pass 2 d 8803.66 frame 89.5 ms / cabin false headlights false lamps 3
+EVENT pass 2 d 8808.1 frame 84.69 ms / cabin false headlights false lamps 3
+EVENT pass 2 d 8812.07 frame 82.79 ms / cabin true headlights true lamps 3
+EVENT pass 2 d 8816.54 frame 89.28 ms / cabin true headlights true lamps 3
+EVENT pass 2 d 8821.04 frame 90.53 ms / cabin true headlights true lamps 3
+EVENT pass 2 d 8825.56 frame 89.78 ms / cabin true headlights true lamps 3
+PASS 2 frames 64 median 97.04 p95 123.997 peak 155.875 at 8944.91111223097 damage 0.0 d 8985.26188049908
+TEST FAILED false

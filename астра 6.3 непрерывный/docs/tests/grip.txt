@@ -1,0 +1,20 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+STOP asphalt m 32.17 grip 1.247 flags 1 slip 0.00
+STOP concrete m 34.10 grip 1.187 flags 1 slip 0.00
+STOP dirt m 44.01 grip 0.873 flags 1 slip 0.00
+STOP gravel m 46.68 grip 0.819 flags 1 slip 0.00
+STOP grass m 51.61 grip 0.737 flags 1 slip 0.00
+STOP sand m 62.29 grip 0.608 flags 1 slip 0.00
+STOP wet m 37.41 grip 1.073 flags 1 slip 0.00
+STOP rain m 42.30 grip 0.940 flags 1 slip 0.00
+STOP storm m 48.24 grip 0.817 flags 1 slip 0.00
+STOP storm_abs_off m 56.25 grip 0.817 flags 0 slip 0.73
+WARNING: Jolt Physics job system exceeded the maximum number of jobs. This should not happen. Please report this. Waiting for jobs to become available...
+     at: CreateJob (modules/jolt_physics/spaces/jolt_job_system.cpp:123)
+STOP tuned m 27.98 grip 1.452 flags 1 slip 0.00
+SAND TCS true kmh 20.29 spin 0.00 flags 2
+YAW ESC true steer 0.129 spin 1.069 flags 4
+SAND TCS false kmh 21.02 spin 12.60 flags 0
+YAW ESC false steer 0.000 spin 1.362 flags 0
+GRIP CHECKS 49 FAILURES 0

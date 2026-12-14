@@ -1,0 +1,28 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Atlas / 15 roads / 54678.2 m / 46 junctions
+Road graph loaded in 127
+Terrain ready at 908
+Roadworks / 220 batches / 4 portals / 1816 guard segments
+Road kit / 7548 props, 661 groups, 192 labels, 201 light anchors
+Habitat / 112081 placements, 5346 clusters, 374 resident / 18 near solids
+Village kit / 637 placements / 269 groups / 1327 shapes / 6 turbines / 12 boats
+Road activities / 37 sites / 46 detection volumes
+LINEFALL free drive / 2125 ms (356.0285, 33.6611, 832.5536) / Strale saved false
+WALL Strale approach 30.3 kmh lateral 0.001 point (0.00061, 0.51503, -2.17572) force 8.15 damage 0.109 lost 0 at 3.636 t 101
+WALL Strale approach 46.8 kmh lateral 0.001 point (0.000732, 0.513786, -2.191284) force 12.72 damage 0.223 lost 2 at 3.602 t 99
+WALL Strale approach 72.0 kmh lateral 0.0 point (0.0, 0.514727, -2.143738) force 19.67 damage 0.423 lost 4 at 3.606 t 97
+WALL Strale approach 104.4 kmh lateral 0.0 point (0.0, 0.514727, -2.143799) force 28.55 damage 0.71 lost 10 at 3.606 t 96
+WALL Strale approach 165.6 kmh lateral 0.0 point (0.000122, 0.514723, -2.143677) force 45.23 damage 1.0 lost 26 at 3.606 t 95
+WALL Strale approach 298.8 kmh lateral 0.0 point (0.0, 0.514729, -2.144043) force 81.0 damage 1.0 lost 26 at 3.606 t 95
+WALL Pico approach 151.5 kmh lateral 0.007 point (0.000122, 0.200035, -1.86853) force 42.11 damage 1.0 lost 26 at 3.33 t 1157
+WALL Vesper approach 134.8 kmh lateral 0.07 point (0.296143, 0.452785, -2.249939) force 37.45 damage 1.0 lost 26 at 3.712 t 1236
+WALL Ferro approach 169.9 kmh lateral 0.006 point (0.0, 0.179073, -2.332153) force 47.22 damage 1.0 lost 27 at 3.793 t 1052
+WALL Strale approach 180.1 kmh lateral 0.003 point (0.0, 0.169065, -2.143799) force 50.05 damage 1.0 lost 26 at 3.605 t 974
+WALL Caligo approach 189.7 kmh lateral 0.004 point (0.0, 0.176069, -2.31781) force 52.72 damage 1.0 lost 26 at 3.779 t 838
+WALL Mirra approach 225.0 kmh lateral 0.002 point (0.000244, 0.145067, -2.211487) force 62.56 damage 1.0 lost 27 at 3.673 t 736
+WALL Riva approach 180.8 kmh lateral 0.001 point (0.000122, 0.254093, -1.989258) force 50.24 damage 1.0 lost 27 at 3.45 t 868
+WALL Skarn approach 152.6 kmh lateral 0.001 point (0.0, 0.318111, -2.216309) force 42.41 damage 1.0 lost 29 at 3.676 t 996
+WALL Bison approach 151.3 kmh lateral 0.001 point (0.00415, 0.759674, -2.614807) force 42.05 damage 1.0 lost 27 at 4.08 t 1014
+WALL Lido approach 134.3 kmh lateral 0.006 point (0.0, 0.205088, -1.936035) force 37.31 damage 1.0 lost 24 at 3.397 t 1185
+WALL CHECKS 136 FAILURES 0 impacts 16

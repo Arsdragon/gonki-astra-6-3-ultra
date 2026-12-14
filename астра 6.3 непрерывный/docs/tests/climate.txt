@@ -1,0 +1,19 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Atlas / 15 roads / 54678.2 m / 46 junctions
+Road graph loaded in 53
+Terrain ready at 389
+Roadworks / 220 batches / 4 portals / 1816 guard segments
+Road kit / 7548 props, 661 groups, 192 labels, 201 light anchors
+Habitat / 112081 placements, 5346 clusters, 374 resident / 18 near solids
+Village kit / 637 placements / 269 groups / 1327 shapes / 6 turbines / 12 boats
+Road activities / 37 sites / 46 detection volumes
+LINEFALL free drive / 1076 ms (356.0285, 33.6611, 832.5536) / Strale saved false
+valley / Дождь / height 33.5 / alpine 0.000 / dust 0.000 / grip 0.8760 / haze 0.00166
+mountain / Мокрый снег / height 168.3 / alpine 0.507 / dust 0.000 / grip 0.8374 / haze 0.00206
+vista / Снег / height 210.5 / alpine 1.000 / dust 0.000 / grip 0.8000 / haze 0.00244
+storm / Метель / height 210.4 / alpine 1.000 / dust 0.000 / grip 0.6659 / haze 0.00356
+canyon / Пыль / height 68.8 / alpine 0.000 / dust 1.000 / grip 0.9880 / haze 0.00195
+wet canyon / Дождь / height 68.8 / alpine 0.000 / dust 0.000 / grip 0.8760 / haze 0.00166
+coast / Дождь / height 22.4 / alpine 0.000 / dust 0.000 / grip 0.8760 / haze 0.00166
+CLIMATE 138 FAILURES 0

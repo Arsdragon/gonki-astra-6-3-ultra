@@ -1,0 +1,23 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Atlas / 15 roads / 54678.2 m / 46 junctions
+Roadworks / 220 batches / 4 portals / 1823 guard segments
+Ground scan / road probes 40962 mismatches 0 max deck delta 0.05118560791016 max ground delta 0.07782470703107
+WARNING: Jolt Physics job system exceeded the maximum number of jobs. This should not happen. Please report this. Waiting for jobs to become available...
+     at: CreateJob (modules/jolt_physics/spaces/jolt_job_system.cpp:123)
+LAP crown 21134.29/21136.67 t 460.35 speed 275.4 max side 2.688 max Y 1.456 flight 1.07 damage 0.0 memoryKiB [106509, 105209, 106638, 107232, 106108, 107232, 106108, 106413, 107232, 107312, 107232, 104614, 105514, 106108, 106413, 106108, 107232, 106414, 107095, 105963, 106108] nodes 714 tiles 25
+LAP meridian 5247.23/5249.87 t 106.94 speed 185.8 max side 0.195 max Y 0.012 flight 0.0 damage 0.0 memoryKiB [106865, 107235, 107235, 106191, 106111] nodes 714 tiles 25
+LAP summit 3331.59/3334.25 t 71.88 speed 187.0 max side 0.825 max Y 0.063 flight 0.0 damage 0.0 memoryKiB [105739, 107311, 107232] nodes 714 tiles 25
+LAP orchard 3710.22/3712.82 t 81.01 speed 185.6 max side 0.403 max Y 0.014 flight 0.0 damage 0.0 memoryKiB [107232, 105514, 106188] nodes 714 tiles 25
+LAP saffron 3771.98/3774.68 t 82.39 speed 186.3 max side 0.333 max Y 0.017 flight 0.0 damage 0.0 memoryKiB [106188, 107232, 107232] nodes 714 tiles 25
+LAP basalt 2096.83/2099.43 t 59.74 speed 149.5 max side 0.386 max Y 0.039 flight 0.0 damage 0.0 memoryKiB [106413, 106638] nodes 714 tiles 25
+LAP dust 2410.08/2412.89 t 66.74 speed 149.8 max side 0.494 max Y 0.02 flight 0.0 damage 0.0 memoryKiB [106413, 107232] nodes 714 tiles 25
+LAP quarry 1109.38/1112.26 t 31.19 speed 151.3 max side 0.306 max Y 0.061 flight 0.0 damage 0.0 memoryKiB [106108] nodes 714 tiles 25
+LAP north 1573.54/1576.44 t 37.57 speed 187.3 max side 0.58 max Y 0.018 flight 0.0 damage 0.0 memoryKiB [106862] nodes 714 tiles 25
+LAP marina 3027.21/3030.13 t 67.24 speed 184.6 max side 0.502 max Y 0.014 flight 0.0 damage 0.0 memoryKiB [107232, 106567, 107232] nodes 714 tiles 25
+LAP sands 1209.4/1212.11 t 40.74 speed 147.3 max side 0.379 max Y 0.011 flight 0.0 damage 0.0 memoryKiB [107232] nodes 714 tiles 25
+LAP alpine 1184.32/1186.94 t 36.23 speed 147.7 max side 0.409 max Y 0.014 flight 0.0 damage 0.0 memoryKiB [104984] nodes 712 tiles 25
+LAP pasture 1250.85/1253.81 t 40.13 speed 146.9 max side 0.343 max Y 0.011 flight 0.0 damage 0.0 memoryKiB [107087] nodes 714 tiles 25
+LAP lake 2055.36/2057.95 t 45.46 speed 185.3 max side 0.652 max Y 0.017 flight 0.0 damage 0.0 memoryKiB [105739, 107232] nodes 714 tiles 25
+LAP wild 1525.0/1527.91 t 42.1 speed 148.1 max side 0.374 max Y 0.009 flight 0.0 damage 0.0 memoryKiB [106413] nodes 714 tiles 25
+Lap validation / failures 0

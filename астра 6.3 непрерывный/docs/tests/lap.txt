@@ -1,0 +1,6 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Atlas / 15 roads / 54678.2 m / 46 junctions
+Roadworks / 220 batches / 4 portals / 1823 guard segments
+Ground scan / road probes 40962 mismatches 0 max deck delta 0.05118560791016 max ground delta 0.07782470703107
+Lap validation / failures 0

@@ -1,0 +1,36 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Atlas / 15 roads / 54678.2 m / 46 junctions
+Road activities / 37 sites / 46 detection volumes
+Course avalanche d=1 РЕКОРД  /  ЛАВИНА / 172.8 км/ч   ЗОЛОТО    +695 CR
+Course salt d=1 РЕКОРД  /  СОЛЯНАЯ ПРЯМАЯ / 172.8 км/ч   СЕРЕБРО    +415 CR
+Course launch d=1 РЕКОРД  /  ПЕРВЫЙ СВЕТ / 172.8 км/ч   ЗОЛОТО    +695 CR
+Course stock d=1 РЕКОРД  /  КОНЮШНИ / 172.8 км/ч   ЗОЛОТО    +695 CR
+Course red d=1 РЕКОРД  /  КРАСНЫЙ ПЕСОК / 172.8 км/ч   СЕРЕБРО    +415 CR
+Course caravan d=1 РЕКОРД  /  КАРАВАН / 172.8 км/ч   ЗОЛОТО    +695 CR
+Course mercury d=1 РЕКОРД  /  МЕРКУРИЙ / 172.7 км/ч   СЕРЕБРО    +415 CR
+Course beach d=1 РЕКОРД  /  ПРИБОЙ / 172.6 км/ч   ЗОЛОТО    +695 CR
+Course mistral d=1 РЕКОРД  /  МИСТРАЛЬ / 172.8 км/ч   ЗОЛОТО    +695 CR
+Course field d=1 РЕКОРД  /  МЕЖА / 172.7 км/ч   ЗОЛОТО    +695 CR
+Course ribbon d=1 РЕКОРД  /  ВОЛЧИЙ ХВОСТ / 19144 очк.   ЗОЛОТО    +695 CR
+Course hairpin d=1 РЕКОРД  /  ТРИ ШПИЛЬКИ / 15948 очк.   ЗОЛОТО    +695 CR
+Course ochre d=1 РЕКОРД  /  ОХРА / 19572 очк.   ЗОЛОТО    +695 CR
+Course dust d=1 РЕКОРД  /  МЕЛОВОЙ СЛЕД / 13808 очк.   ЗОЛОТО    +695 CR
+Course curve d=1 РЕКОРД  /  МОРСКАЯ ЗМЕЙКА / 17432 очк.   ЗОЛОТО    +695 CR
+Course sprint d=1 РЕКОРД  /  СПРИНТ «МЕРИДИАН» / 01:38.25  ·  4/4   ЗОЛОТО    +2780 CR
+Course shore d=1 РЕКОРД  /  ГРАН-ПРИ БУХТЫ / 01:06.66  ·  2/4   ЗОЛОТО    +2780 CR
+Course rally d=1 РЕКОРД  /  РАЛЛИ «ШАФРАН» / 00:45.79  ·  1/4   ЗОЛОТО    +2780 CR
+Course fields d=1 РЕКОРД  /  КРОСС ПО ЛУГАМ / 00:28.57  ·  1/4   ЗОЛОТО    +2780 CR
+Course summit d=1 РЕКОРД  /  ВОСХОЖДЕНИЕ / 00:56.34  ·  3/4   ЗОЛОТО    +2780 CR
+Course crown d=1 РЕКОРД  /  КОЛЬЦО ВЕТРОВ / 07:20.36   ЗОЛОТО    +2780 CR
+Course mercury d=-1 РЕКОРД  /  МЕРКУРИЙ / 172.9 км/ч   СЕРЕБРО    +415 CR
+Course beach d=-1 РЕКОРД  /  ПРИБОЙ / 172.7 км/ч   ЗОЛОТО    +695 CR
+Course mistral d=-1 РЕКОРД  /  МИСТРАЛЬ / 172.9 км/ч   ЗОЛОТО    +695 CR
+Course field d=-1 РЕКОРД  /  МЕЖА / 172.8 км/ч   ЗОЛОТО    +695 CR
+Course ribbon d=-1 ВОЛЧИЙ ХВОСТ / 19128 очк.   ЗОЛОТО    +520 CR
+Course hairpin d=-1 ТРИ ШПИЛЬКИ / 15933 очк.   ЗОЛОТО    +520 CR
+Course ochre d=-1 ОХРА / 19564 очк.   ЗОЛОТО    +520 CR
+Course dust d=-1 МЕЛОВОЙ СЛЕД / 13791 очк.   ЗОЛОТО    +520 CR
+Course curve d=-1 МОРСКАЯ ЗМЕЙКА / 17422 очк.   ЗОЛОТО    +520 CR
+Actions 25/24 fixed steps 39919 best 21 types { "trap": true, "speed": true, "drift": true, "race": true, "lap": true }
+TOTAL 11577 ERROR_COUNT 0

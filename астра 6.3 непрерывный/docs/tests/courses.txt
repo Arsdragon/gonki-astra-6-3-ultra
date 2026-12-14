@@ -1,0 +1,32 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Atlas / 15 roads / 54678.2 m / 46 junctions
+Road graph loaded in 138
+Terrain ready at 745
+Roadworks / 220 batches / 4 portals / 1816 guard segments
+Road kit / 7548 props, 661 groups, 192 labels, 201 light anchors
+Habitat / 112081 placements, 5346 clusters, 374 resident / 18 near solids
+Village kit / 637 placements / 269 groups / 1327 shapes / 6 turbines / 12 boats
+Road activities / 37 sites / 46 detection volumes
+LINEFALL free drive / 1958 ms (356.0285, 33.6611, 832.5536) / Strale saved false
+OK red score 152.082806396484 gates 0/0 place 1 damage 0.0 dx 0.07 peak v 154.5 km/h frame 751 end 1370.02/1363.0 slide 0.0 s peak 0.0 longest 0.0
+OK salt score 139.823011779785 gates 0/0 place 1 damage 0.0 dx 0.18 peak v 140.5 km/h frame 775 end 16209.1/16202.0 slide 0.0 s peak 0.0 longest 0.0
+OK avalanche score 148.551484680176 gates 0/0 place 1 damage 0.0 dx 0.12 peak v 150.9 km/h frame 772 end 6927.31/6920.0 slide 0.0 s peak 0.0 longest 0.0
+OK launch score 152.802424621582 gates 0/0 place 1 damage 0.0 dx 0.06 peak v 155.2 km/h frame 751 end 2072.01/2065.0 slide 0.0 s peak 0.0 longest 0.0
+OK stock score 154.206504821777 gates 0/0 place 1 damage 0.0 dx 0.13 peak v 156.6 km/h frame 731 end 1460.06/1453.0 slide 0.0 s peak 0.0 longest 0.0
+OK caravan score 150.739631652832 gates 0/0 place 1 damage 0.0 dx 0.15 peak v 152.8 km/h frame 756 end 678.27/671.0 slide 0.0 s peak 0.0 longest 0.0
+OK ochre score 491.0 gates 13/13 place 1 damage 0.0 dx 2.32 peak v 70.8 km/h frame 5858 end 3191.03/3184.0 slide 4.65 s peak 21.0 longest 0.56
+OK ribbon score 452.0 gates 12/12 place 1 damage 0.0 dx 2.1 peak v 70.2 km/h frame 5753 end 6398.16/6391.0 slide 4.49 s peak 19.0 longest 0.48
+OK hairpin score 363.0 gates 10/10 place 1 damage 0.0 dx 1.89 peak v 70.2 km/h frame 5007 end 8988.08/8981.0 slide 3.61 s peak 18.9 longest 0.46
+OK dust score 359.0 gates 9/9 place 1 damage 0.0 dx 3.32 peak v 72.1 km/h frame 4417 end 993.13/986.0 slide 3.16 s peak 19.6 longest 0.5
+OK curve score 355.0 gates 12/12 place 1 damage 0.0 dx 2.33 peak v 70.4 km/h frame 5301 end 2457.05/2450.0 slide 3.58 s peak 17.9 longest 0.42
+OK beach score 173.023255813951 gates 11/11 place 1 damage 0.0 dx 0.55 peak v 231.9 km/h frame 2542 end 19439.05/19432.0 slide 0.0 s peak 0.0 longest 0.0
+OK field score 204.725274725278 gates 8/8 place 1 damage 0.0 dx 0.08 peak v 257.2 km/h frame 1684 end 1961.38/1954.0 slide 0.0 s peak 0.0 longest 0.0
+OK mercury score 216.572077185018 gates 14/14 place 1 damage 0.0 dx 0.16 peak v 262.1 km/h frame 2375 end 4180.68/4173.0 slide 0.0 s peak 0.0 longest 0.0
+OK mistral score 156.874748288354 gates 13/13 place 1 damage 0.0 dx 0.51 peak v 255.0 km/h frame 3094 end 12390.5/12383.0 slide 0.0 s peak 0.0 longest 0.0
+OK sprint score 71.6699999999998 gates 23/23 place 1 damage 0.0 dx 0.9 peak v 263.7 km/h frame 7767 end 4852.5/4845.0 slide 0.0 s peak 0.0 longest 0.0
+OK summit score 52.909999999998 gates 15/15 place 3 damage 0.0 dx 1.92 peak v 242.8 km/h frame 5896 end 2965.29/2958.0 slide 0.0 s peak 0.0 longest 0.0
+OK shore score 73.7000000000008 gates 19/19 place 3 damage 0.0 dx 0.6 peak v 215.3 km/h frame 7961 end 17995.43/17988.0 slide 0.0 s peak 0.0 longest 0.0
+OK fields score 36.1800000000014 gates 14/14 place 4 damage 0.0 dx 0.26 peak v 148.1 km/h frame 4004 end 1447.34/1440.0 slide 0.0 s peak 0.0 longest 0.0
+OK rally score 59.1899999999968 gates 16/16 place 4 damage 0.0 dx 3.1 peak v 149.7 km/h frame 6360 end 2291.02/2284.0 slide 0.0 s peak 0.0 longest 0.0
+LIVE COURSES 20 FAILED 0 RECORDS 20 CREDITS 21115

@@ -1,0 +1,18 @@
+MCP MCP for Blender 1.30.0 localhost 9882
+[('get_scene_info', "\n    Facts about the scene as text: what's there, where, how big,"), ('execute_blender_code', "\n    Run Python in the user's live Blender (bpy, bmesh, mathutils")]
+Scene 'Scene' | 1 camera, 101 empty, 4 light, 581 mesh | active TestWall | selected none | mode OBJECT
+
+Showing 20 of 107 (name | type | location | size | hidden | children):
+Strale | empty | at (3.65, 0.0, 0.0) | 46 children
+Pico | empty | at (-7.3, 0.0, 0.0) | 46 children
+Vesper | empty | at (-3.65, 0.0, 0.0) | 46 children
+Ferro | empty | at (0.0, 0.0, 0.0) | 47 children
+Caligo | empty | at (7.3, 0.0, 0.0) | 46 children
+Mirra | empty | at (-7.3, 7.0, 0.0) | 47 children
+Riva | empty | at (-3.65, 7.0, 0.0) | 47 children
+Skarn | empty | at (0.0, 7.0, 0.0) | 49 children
+Bison | empty | at (3.65, 7.0, 0.0) | 47 children
+Lido | empty | at (7.3, 7.0, 0.0) | 44 children
+Mino | empty | at (-10.25,
+verified read execute_blender_code ['/workspace/work/Linefall/Opus55ForzaUltracodeEffort.blend', 'Scene', 687, 9882, 'localhost', 9882, '4.3.2']
+Code executed successfully: MCP AUDIT 101 root collections 580 meshes 687 scene objects {'cars': 10, 'traffic': 6, 'settlements': 43, 'props': 20, 'nature': 22}
