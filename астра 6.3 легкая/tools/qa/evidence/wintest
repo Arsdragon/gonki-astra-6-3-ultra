@@ -1,0 +1,18 @@
+EXIT=0
+BENCH Lince RS | 2.88 s | 229.1 km/h | 25.2 m | 103.7 km/h
+BENCH Mesa | 5.82 s | 182.7 km/h | 39.5 m | 75.1 km/h
+BENCH Cobre | 5.19 s | 197.7 km/h | 41.6 m | 77.0 km/h
+BENCH Flor | 6.28 s | 170.7 km/h | 29.3 m | 48.2 km/h
+Skidpad estimate 1.31139223287367 g
+Ramp 60.25146484375 m; remaining height 0
+Loop gate replay 398.815384615443 s; next=310; node delta=0
+Console OK
+GRAPHICS=0
+   at: _get_sdr_white_level_for_hmonitor (platform/windows/display_server_windows.cpp:1740)
+Route 0 25924.134765625
+Route 1 3717.03125
+Route 2 3730.54931640625
+Route 3 3712.2236328125
+Route 4 3718.74658203125
+Route 5 3713.5703125
+Route 6 3716.28955078125

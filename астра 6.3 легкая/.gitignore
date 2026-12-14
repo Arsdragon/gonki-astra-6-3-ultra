@@ -1,0 +1,10 @@
+.godot/
+work/
+shared/
+attachments/
+scratch/
+library-files/
+
+*.blend1
+*.blend2
+__pycache__/
