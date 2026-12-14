@@ -1,0 +1,38 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+READY (-1637.45, 10.96235, 1339.991) objects=27 mesh=479 road=27971
+PASS race selector
+PASS grid locked
+PASS countdown pause
+PASS rival launch
+PASS race restart
+LIVE FINISH rank=1 t=17.6749999999996 gates=4 passed=5 dist=830.324453284703
+PASS coastal race from grid with driving model
+RIVAL FINISHES [21.5533554320161, 20.9955712925835, 22.1614156466476, 21.093328818841, 21.5407867808017]
+PASS all five rivals can finish independently
+PASS sixth place and previous record
+PASS free drive resumes
+PASS persisted personal best
+PASS civilian traffic returns
+PASS closed course
+PASS missed gate recovery
+PASS rejoin from last checkpoint
+ROUTE 1 8/8 progress 850.0 t 60.304 place 6
+PASS finish 1
+PASS closed course
+PASS missed gate recovery
+PASS rejoin from last checkpoint
+ROUTE 2 5/5 progress 550.0 t 41.304 place 6
+PASS finish 2
+PASS closed course
+PASS missed gate recovery
+PASS rejoin from last checkpoint
+ROUTE 3 7/7 progress 750.0 t 53.954 place 6
+PASS finish 3
+PASS closed course
+PASS missed gate recovery
+PASS rejoin from last checkpoint
+ROUTE 4 44/44 progress 8396.0 t 547.498000000045 place 6
+PASS finish 4
+PASS abandon race
+RACE QA COMPLETE failures=0

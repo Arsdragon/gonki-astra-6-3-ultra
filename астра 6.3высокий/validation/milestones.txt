@@ -1,0 +1,9 @@
+888fdfa Ship controls, repeatable validation, measurement logs and standard Windows preset
+5a21987 Separate lap and sprint timing, place checkpoints, export full tire and transmission profiles
+63d08d0 Refine cabin and car lighting, add A* navigation and performance mode
+21e1669 Add Russian driving HUD and menus, controls, console, photos, audio, persistence and scripted QA
+9419b28 Add pooled lane traffic and automatic road challenges
+0a1497e Integrate suspension probes, analog drivetrain, streamed Blender scenery and solar sky
+ec00f88 Bake a 55.94 km spline network and a shared height field for contact and rendering
+386e610 Author Vela and nine siblings through verified Blender MCP, check pivots
+f1560c9 Bootstrap Costa Alba, verify master and record scope

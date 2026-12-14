@@ -1,0 +1,8 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+READY (-1637.45, 10.96235, 1339.991) objects=27 mesh=479 road=27971
+TRACK 1 finished=true gates=4/4 index=415.104114510021 t=24.6249999999992 position=6 top=135.485313310154 resets=0
+TRACK 2 finished=true gates=8/8 index=850.071413995202 t=55.4916666666642 position=6 top=135.473144765342 resets=0
+TRACK 3 finished=true gates=5/5 index=550.084749607594 t=37.5083333333318 position=6 top=135.39794628367 resets=0
+TRACK 4 finished=true gates=7/7 index=750.040988574906 t=59.6833333333306 position=6 top=99.2453434837879 resets=0
+TRACK 5 finished=true gates=44/44 index=8396.02072105404 t=468.774999999738 position=6 top=135.485904539965 resets=0

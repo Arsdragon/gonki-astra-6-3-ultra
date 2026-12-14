@@ -1,0 +1,50 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+READY (-1637.45, 10.96235, 1339.991) objects=27 mesh=479 road=27971
+MENU garage
+CAR 0 Vela parts 16 wheels 4 t100 2.37 vmax 304.5 braking 23.4 roll 0.025
+CAR 1 Pico parts 16 wheels 4 t100 5.62 vmax 202.7 braking 31.2 roll 0.025
+CAR 2 Forma parts 16 wheels 4 t100 5.16 vmax 213.4 braking 29.5 roll 0.025
+CAR 3 Riot parts 16 wheels 4 t100 3.88 vmax 263.4 braking 30.6 roll 0.025
+CAR 4 Comet parts 16 wheels 4 t100 3.30 vmax 264.9 braking 26.0 roll 0.025
+CAR 5 Linea parts 16 wheels 4 t100 3.14 vmax 273.6 braking 25.0 roll 0.025
+CAR 6 Brava parts 16 wheels 4 t100 3.34 vmax 222.6 braking 28.0 roll 0.025
+CAR 7 Atlas parts 16 wheels 4 t100 5.72 vmax 193.8 braking 33.4 roll 0.025
+CAR 8 Mesa parts 16 wheels 4 t100 5.34 vmax 200.7 braking 34.5 roll 0.025
+CAR 9 Perla parts 16 wheels 4 t100 6.19 vmax 182.0 braking 32.8 roll 0.025
+CMD cars 1 Vela  /  2 Pico  /  3 Forma  /  4 Riot  /  5 Comet  /  6 Linea  /  7 Brava  /  8 Atlas  /  9 Mesa  /  10 Perla
+CMD car 5 Comet
+CMD car Vela Vela
+CMD paint #9944ac OK
+CMD weather rain OK
+CMD tp pass OK
+CMD time 21 OK
+CMD traffic 0.5 OK
+CMD assist esp off OK
+CMD speed OK
+CMD fps OK
+CMD respawn OK
+CMD reset OK
+RESTORE 0 (0.6, 0.2667, 0.6745, 1.0) 21.0 2 0.5 { "tc": true, "abs": true, "esp": false, "steer": true, "auto": true }
+debug tp 2670 mode=
+clear 0.0
+cloudy 0.05
+rain 0.83
+fog 0.22
+storm 1.0
+TRAFFIC 83.035888671875 cars 10
+SCORE 165 { "170": 126.0 }
+SCORE 409 { "170": 126.0, "415": 22.5714285714285 }
+SCORE 3745 { "170": 126.0, "415": 22.5714285714285, "3750": 20479.6799999994 }
+SCORE 7244 { "170": 126.0, "415": 22.5714285714285, "3750": 20479.6799999994, "7250": 126.0 }
+SCORE 9244 { "170": 126.0, "415": 22.5714285714285, "3750": 20479.6799999994, "7250": 126.0, "9250": 42.9142857142856 }
+COMBINED LAP { "170": 126.0, "415": 22.5714285714285, "3750": 20479.6799999994, "7250": 126.0, "9250": 42.9142857142856, "2180": 126.0, "7000": 126.0, "8210": 126.0, "10920": 126.0, "11750": 126.0, "1600": 692.457142857116 }
+JUMP 41.846923828125 false (1680.201, 757.9327)
+traction 0 surface 0 speed 104.566491446148
+traction 23100 surface 2 speed 61.7953134773045
+skid 2.279823982648
+TUNE [1, 1, 1, 1, 1, 1, 1, 0.0] speed 347.004
+CAMERA 1 (-1629.4, 12.1706, 1319.41)
+PHOTO photo
+GPS 525 points 4175.74470326304 m
+VERIFIED

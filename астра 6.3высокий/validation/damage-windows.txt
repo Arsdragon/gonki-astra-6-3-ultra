@@ -1,0 +1,16 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+READY (-1637.45, 10.96235, 1339.991) objects=27 mesh=479 road=27971
+CRASH 0 Vela parts 27 loss 100.0 detached 11 stopped (0.0, 0.0) fx 67
+CRASH 1 Pico parts 26 loss 100.0 detached 10 stopped (0.0, 0.0) fx 66
+CRASH 2 Forma parts 26 loss 100.0 detached 10 stopped (0.0, 0.0) fx 66
+CRASH 3 Riot parts 27 loss 100.0 detached 11 stopped (0.0, 0.0) fx 67
+CRASH 4 Comet parts 27 loss 100.0 detached 11 stopped (0.0, 0.0) fx 67
+CRASH 5 Linea parts 26 loss 100.0 detached 10 stopped (0.0, 0.0) fx 66
+CRASH 6 Brava parts 28 loss 100.0 detached 12 stopped (0.0, 0.0) fx 68
+CRASH 7 Atlas parts 27 loss 100.0 detached 11 stopped (0.0, 0.0) fx 67
+CRASH 8 Mesa parts 26 loss 100.0 detached 10 stopped (0.0, 0.0) fx 66
+CRASH 9 Perla parts 26 loss 100.0 detached 10 stopped (0.0, 0.0) fx 66
+PROP 49.6592121219194 ["Bumper_F", "Hood"] 2.45997381210327
+TRAFFIC HIT 100.0 true
+DAMAGE VERIFIED false 0.0 0

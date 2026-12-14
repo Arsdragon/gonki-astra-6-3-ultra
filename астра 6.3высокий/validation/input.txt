@@ -1,0 +1,8 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+READY (-1637.45, 10.96235, 1339.991) objects=27 mesh=479 road=27971
+INPUT W 17.6731603147036 m/s
+INPUT D -0.13511900097684
+INPUT TAB garage
+INPUT 8 Atlas
+INPUT ENTER
