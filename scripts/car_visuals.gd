@@ -1,7 +1,7 @@
 extends Node3D
 
-# Imported shell and chassis are static relative to the suspension frame.
-# Each axle mesh retains its original Blender pivot when wheels are exchanged.
+# The tyre and disc use the same displaced hub as the suspension ray.
+# Each wheel mesh retains its original local pivot when wheels are exchanged.
 var vehicle: RigidBody3D
 var body: Node3D
 var wheels: Array[MeshInstance3D] = []
@@ -159,14 +159,15 @@ func refresh() -> void:
 	var size := Vector3(1,_radius_scale,_radius_scale)
 	for i in wheels.size():
 		var car_height: float = vehicle.spec.radius
-		var travel := clampf(vehicle.offsets[i],-vehicle.spec.travel,car_height * 0.23)
-		var steer: float = -vehicle.steering if i<2 else 0.0
-		var camber := (1 if i%2==0 else -1)*float(vehicle.custom.alignment)*0.046
+		var travel := clampf(vehicle.offsets[i],-vehicle.axles.travel[i],car_height * 0.23)
+		var steer: float = vehicle.axles.yaw(i,vehicle.steering)
+		var camber: float = vehicle.axles.camber[i]+(1 if i%2==0 else -1)*float(vehicle.custom.alignment)*0.046
 		var axle := Basis(Vector3.UP,steer)*Basis(Vector3.BACK,camber)
 		wheels[i].basis = axle*Basis(Vector3.RIGHT,vehicle.spin[i])*Basis.from_scale(size)
 		discs[i].basis = axle*Basis.from_scale(size)
-		wheels[i].position.y = car_height+travel
-		discs[i].position.y = car_height+travel
+		var hub: Vector3 = vehicle._anchors[i]+vehicle.axles.shift[i]+Vector3.UP*(car_height+travel)
+		wheels[i].position = hub
+		discs[i].position = hub
 	if tach and needle:
 		tach.rotation.z = lerpf(2.206,-2.206,clampf(vehicle.rpm/vehicle.redline,0,1))
 		needle.rotation.z = lerpf(2.206,-2.206,clampf(vehicle.speed/vehicle.spec.top_speed,0,1))

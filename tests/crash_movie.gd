@@ -42,29 +42,36 @@ func run() -> void:
 	var capture:bool=DisplayServer.get_name()!="headless"
 	if preview and capture: RenderingServer.render_loop_enabled=false
 	var two:bool="--two" in OS.get_cmdline_user_args()
-	for tick in (186 if two else 93):
+	var rate:=4 if "--highspeed" in OS.get_cmdline_user_args() else 1
+	for index in ((186 if two else 93)*rate):
+		var tick:=floori(float(index)/rate)
 		var frame:=tick%93
+		var instant:=(index%(93*rate))/float(rate)
+		var first:=index%rate==0
 		var light:=two and tick<93
-		if tick==93:
+		if first and tick==93:
 			g.respawn()
 			g.relocate(start)
-		if frame==11:
+		if "--structure" in OS.get_cmdline_user_args():
+			var want:= (frame>=58 if light else frame<45)
+			if want!=g.inspector.active:g.inspector.toggle()
+		if first and frame==11:
 			car.linear_velocity=-start.basis.z*(19. if light else 47.)
-		var blend:=smoothstep(40. if light else 16.,77. if light else 54.,float(frame))
-		var angle:=lerpf(.39 if light else .59,2.37 if light else 1.94,blend)+maxf(frame-54.,0.)*.007
+		var blend:=smoothstep(40. if light else 16.,77. if light else 54.,instant)
+		var angle:=lerpf(.39 if light else .59,2.37 if light else 1.94,blend)+maxf(instant-54.,0.)*.007
 		var distance:=lerpf(6.8,5.85,blend)
 		var shake:float=car.impact*.043
 		var focus:Vector3=car.position+start.basis*Vector3(0.,.75,-.46+.015*blend)
-		shot.position=car.position+start.basis*Vector3(-distance*sin(angle),2.42+.44*blend+shake*cos(frame*3.3),distance*cos(angle))
+		shot.position=car.position+start.basis*Vector3(-distance*sin(angle),2.42+.44*blend+shake*cos(instant*3.3),distance*cos(angle))
 		shot.look_at(focus,Vector3.UP)
-		if frame in [10,26,29,31,36,52,55,61,77,91]:
-			print("MOVIE ",frame," ",car.speed," ",car.damage," ",car.position," ",car._model.damage_model.debris.size())
+		if first and frame in [10,26,29,31,36,52,55,61,77,91]:
+			print("MOVIE ",frame," ",car.speed," ",car.damage," ",car.position," ",car._model.damage_model.debris.size()," peak=",car.frame.peak," broken=",car.frame.tears)
 			if capture and preview:
 				RenderingServer.force_draw()
 				root.get_texture().get_image().save_png("user://qa-hit%d.png"%tick)
 		# The offline writer advances audio only when another frame is sent.
 		# Drain the active loops in the last two blocks before ending capture.
-		if frame==90 and (tick>=93 or not two) and not Engine.get_write_movie_path().is_empty():
+		if first and frame==90 and (tick>=93 or not two) and not Engine.get_write_movie_path().is_empty():
 			g.audio.set_process(false)
 			for player in g.audio.get_children():
 				player.stop()

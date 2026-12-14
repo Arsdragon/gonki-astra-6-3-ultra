@@ -19,6 +19,12 @@ func start(g) -> void:
 			Input.action_release("accelerate")
 			frame_times.sort()
 			print("Render interval 32 frames, avg=", (prev-t0)/32000.0," ms, median=",frame_times[16]*.001," ms, p95=",frame_times[30]*.001," ms, fps=",32000000.0/(prev-t0))
+		elif view in ["frame","xray"]:
+			g.inspector.toggle()
+		elif view=="corner":
+			var s:Vector3=g.v.spec.dimensions
+			g.v.apply_hit(Vector3(-s.x*.44,s.y*.39,-s.z*.475),Vector3.BACK,.30,0)
+			for i in 10:await tree.process_frame
 		elif view=="dent":
 			g.Commands.run(g,"damage rear 12")
 		elif view=="crash":
@@ -26,6 +32,11 @@ func start(g) -> void:
 		elif view=="wreck":
 			g.Commands.run(g,"wreck")
 			for i in 19:await tree.process_frame
+		elif view=="rewind":
+			Input.action_press("rewind")
+			for i in 9:await tree.process_frame
+			Input.action_release("rewind")
+			for i in 2:await tree.process_frame
 		elif view=="repair":
 			g.Commands.run(g,"repair")
 			g.cam.snap()
@@ -68,5 +79,5 @@ func start(g) -> void:
 		var snap=tree.root.get_texture().get_image()
 		var name="user://qa-"+view+".png"
 		snap.save_png(name)
-		print("VIEW ",view," ",g.v.position," km/h=",g.v.speed," draws=",Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)," prim=",Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)," fps=",Engine.get_frames_per_second()," path=",ProjectSettings.globalize_path(name))
+		print("VIEW ",view," damage=",g.v.damage," peak=",g.v.frame.peak," torn=",g.v.frame.tears," ",g.v.position," km/h=",g.v.speed," draws=",Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)," prim=",Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)," fps=",Engine.get_frames_per_second()," path=",ProjectSettings.globalize_path(name))
 	tree.quit()

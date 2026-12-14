@@ -14,6 +14,7 @@ var styles:Dictionary={}
 var purchases:Dictionary={}
 var flock=preload("res://scripts/flock.gd").new()
 var ui
+var inspector=preload("res://scripts/chassis_view.gd").new()
 var overlay:=""
 var clock:=0.
 var region:=""
@@ -59,6 +60,8 @@ func _ready() -> void:
 	canvas.add_child(ui)
 	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui.setup(self)
+	add_child(inspector)
+	inspector.setup(self)
 	free_cam.far=3400
 	free_cam.near=.055
 	free_cam.attributes=CameraAttributesPractical.new()
@@ -141,7 +144,7 @@ func _physics_process(dt:float) -> void:
 	else:
 		events.run(dt)
 	if not v.wrecked and Engine.get_physics_frames()%5==0:
-		history.push_back([v.global_transform,v.linear_velocity,v.angular_velocity,v.gear,v.rpm,v._model.damage_model.state])
+		history.push_back([v.global_transform,v.linear_velocity,v.angular_velocity,v.gear,v.rpm,v._model.damage_model.state,v.frame.snapshot()])
 		if history.size()>270:history.pop_front()
 	if v.wrecked:return
 	if v.position.y<.35 or maxf(absf(v.position.x),absf(v.position.z))>2005:
@@ -166,7 +169,7 @@ func _process(dt:float) -> void:
 				v.gear=old[3]
 				v.rpm=old[4]
 				v.speed=v.linear_velocity.length()*3.6
-				v._model.damage_model.restore(old[5])
+				v.restore_frame(old[6],old[5])
 			cam.snap()
 			world.update_focus(v.position)
 		else:
@@ -263,6 +266,7 @@ func _input(e:InputEvent) -> void:
 	if e.is_action_pressed("fullscreen"):
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if DisplayServer.window_get_mode()==DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN)
 	if e.is_action_pressed("hide_hud"):clean=not clean
+	if e.is_action_pressed("xray"):inspector.toggle()
 	if e.is_action_pressed("capture") and (e is InputEventKey or overlay=="photo"):capture()
 	if overlay=="photo":
 		if e is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):

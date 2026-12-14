@@ -52,7 +52,13 @@ var patches := PackedInt32Array([0,0,0,0])
 var _loads := PackedFloat32Array([0,0,0,0])
 var _anchors := PackedVector3Array()
 var _ray := PhysicsRayQueryParameters3D.new()
-var _shape: CollisionShape3D
+var frame := preload("res://scripts/body_frame.gd").new()
+var axles := preload("res://scripts/axle_damage.gd").new()
+var _prev_velocity := Vector3.ZERO
+var _prev_omega := Vector3.ZERO
+var _pending_span := Vector2.ZERO
+var _pending_rid := RID()
+var _applied_revision := -1
 var _model: Node3D
 var _input := 0.0
 var _shift := 0.0
@@ -83,7 +89,7 @@ func _init() -> void:
 	for i in 10:
 		roster.append(load("res://data/cars/%d.tres" % i))
 	continuous_cd = true
-	max_contacts_reported = 16
+	max_contacts_reported = 128
 	collision_layer = 2
 	collision_mask = 1 | 4 | 2
 	can_sleep = false
@@ -95,9 +101,6 @@ func _init() -> void:
 	physics_material_override = PhysicsMaterial.new()
 	physics_material_override.friction = 0.34
 	physics_material_override.bounce = 0.075
-	_shape = CollisionShape3D.new()
-	_shape.shape = BoxShape3D.new()
-	add_child(_shape)
 	_ray.collision_mask = 1
 
 func select(i: int, options: Dictionary = {}) -> void:
@@ -105,15 +108,11 @@ func select(i: int, options: Dictionary = {}) -> void:
 	spec = roster[index]
 	redline = spec.redline
 	center_of_mass = spec.center
-	# A rounded box shields against terrain edges; wheels are independent rays.
-	var floor_clearance := float(spec.radius) * 0.49
-	var hull_height := float(spec.dimensions.y) * 0.85 - floor_clearance
-	_shape.shape.size = Vector3(spec.dimensions.x * 0.96, hull_height, spec.dimensions.z * 0.95)
-	_shape.position.y = floor_clearance + hull_height * 0.5
-	_shape.shape.margin = 0.075
+	frame.setup(self)
 	_anchors.clear()
 	for n in 4:
 		_anchors.push_back(Vector3((spec.dimensions.x * 0.5 - 0.1) * (-1 if n%2==0 else 1), 0, spec.half_base * (-1 if n<2 else 1)))
+	axles.setup(self)
 	if _model != null:
 		_model.free()
 		_model = null
@@ -131,6 +130,9 @@ func select(i: int, options: Dictionary = {}) -> void:
 	repair()
 
 func repair() -> void:
+	frame.reset()
+	center_of_mass = spec.center
+	axles.update(self)
 	damage = 0.0
 	zones.fill(0)
 	lost_wheels = 0
@@ -181,6 +183,7 @@ func configure(options: Dictionary) -> void:
 			custom[key] = bool(options[key])
 	var tune := stats(index,custom)
 	mass = tune.mass
+	frame.set_weight(mass)
 	_power_scale = tune.power/spec.power
 	_grip_scale = tune.coefficient
 	_spring = tune.spring
@@ -293,6 +296,36 @@ func _drive(dt: float, v: float, side: float) -> float:
 	power *= 1.0 - smoothstep(0.997,1.016,absf(v)/(15.0 if gear<0 else _speed_cap))
 	return signf(gear) * power * (0.10 if _shift>0.035 else 1.0)
 
+func _physics_process(_dt: float) -> void:
+	if spec and _applied_revision!=frame.revision:
+		_update_hulls()
+
+func _update_hulls() -> void:
+	frame.flush()
+	_applied_revision = frame.revision
+	var delta:=Vector3.ZERO
+	var weights:=0.
+	# Same nodal mass distribution as the native solver, relative to the
+	# tuned neutral centre. Do not shift the rigid transform on impact.
+	if frame.peak>.003:
+		for i in frame.pos.size():
+			var weight:float=[1.44,1.08,.66][i/5%3]
+			if i/15>=4 and i/15<=8:weight*=1.14
+			delta+=(frame.pos[i]-frame.rest[i])*weight
+			weights+=weight
+		delta/=weights
+	var new_center:Vector3=spec.center+delta
+	if center_of_mass.distance_squared_to(new_center)>.000001 or frame.peak==0:
+		center_of_mass=new_center
+
+func restore_frame(saved: PackedFloat32Array, visual: Dictionary) -> void:
+	frame.restore(saved)
+	axles.update(self)
+	_update_hulls()
+	_model.damage_model.restore(visual)
+	_model.damage_model.sync_frame()
+	_model.refresh()
+
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	if not spec or freeze:
 		return
@@ -310,8 +343,18 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	drift_angle = rad_to_deg(atan2(absf(side),maxf(0.5,absf(v))))
 	impact = maxf(0.0,impact-dt*3.5)
 	_impact_lock = maxf(0.0,_impact_lock-dt)
-	if not _rebasing and not wrecked and (state.get_contact_count() > 0 or _pending_zone >= 0):
-		_resolve_impact(state,t)
+	var accel:=Vector3.ZERO
+	var alpha:=Vector3.ZERO
+	if not _rebasing:
+		if state.get_contact_count()>0 or _pending_zone>=0:
+			_resolve_impact(state,t)
+		else:
+			accel=basis.transposed()*((velocity-_prev_velocity)/dt)
+			alpha=basis.transposed()*((omega-_prev_omega)/dt)
+	_prev_velocity=velocity
+	_prev_omega=omega
+	frame.advance(dt,accel,alpha)
+	axles.update(self)
 	_rebasing = false
 	if wrecked:
 		_stall()
@@ -375,13 +418,18 @@ func _resolve_impact(state: PhysicsDirectBodyState3D, t: Transform3D) -> void:
 	if _pending_zone >= 0:
 		for i in state.get_contact_count():
 			var local_n := inv.basis * state.get_contact_local_normal(i)
-			if local_n.dot(_pending_normal) < 0.95:
+			if state.get_contact_collider(i)!=_pending_rid or local_n.dot(_pending_normal) < 0.95:
 				continue
 			var added := state.get_contact_impulse(i).dot(state.get_contact_local_normal(i))
 			if added > 0.0:
 				_pending_impulse += added
-				_pending_point = _pending_point.lerp(inv * state.get_contact_local_position(i),added/_pending_impulse)
-		_finish_hit(_pending_point,_pending_normal,_pending_speed,_pending_impulse,_pending_zone)
+				var contact:=inv*state.get_contact_local_position(i)
+				var averaged:=_pending_point.lerp(contact,added/_pending_impulse)
+				if _pending_span.x>.2:
+					if _pending_zone<2:averaged.x=_pending_point.x
+					else:averaged.z=_pending_point.z
+				_pending_point=averaged
+		_finish_hit(_pending_point,_pending_normal,_pending_speed,_pending_impulse,_pending_zone,_pending_span)
 		_pending_zone = -1
 		if wrecked:
 			return
@@ -402,41 +450,73 @@ func _resolve_impact(state: PhysicsDirectBodyState3D, t: Transform3D) -> void:
 		zone = face
 	if strongest < 0:
 		return
-	# A flat wall gives up to four contact points. Average the footprint,
-	# then sum the solver impulses to account for the other body's inertia.
+	# Accumulate each point in a shared compound contact manifold only once.
 	var normal := state.get_contact_local_normal(strongest)
 	var other := state.get_contact_collider(strongest)
 	var point := Vector3.ZERO
 	var count := 0
+	var lo:=Vector3.INF
+	var hi:=-Vector3.INF
 	var impulse := 0.0
 	for i in state.get_contact_count():
 		if state.get_contact_collider(i) == other and state.get_contact_local_normal(i).dot(normal) > 0.95:
-			point += inv * state.get_contact_local_position(i)
+			var contact:=inv * state.get_contact_local_position(i)
+			point += contact
+			lo=lo.min(contact)
+			hi=hi.max(contact)
 			impulse += maxf(0.0,state.get_contact_impulse(i).dot(normal))
 			count += 1
 	if impulse <= 0.0:
 		return
 	point /= count
+	# CCD may report just the first convex piece that touches. Intersect
+	# the real obstacle across the current skin to distinguish a pole from
+	# a building. A previously crushed corner is only loaded if it reaches.
+	if closing>3. and zone!=Zone.ROOF:
+		var probe:=PhysicsRayQueryParameters3D.new()
+		probe.exclude=[get_rid()]
+		probe.collision_mask=collision_mask
+		var space:=state.get_space_state()
+		for j in (5 if zone<2 else 13):
+			var anchor:=j+(0 if zone==0 else 180) if zone<2 else j*15+(0 if zone==2 else 4)
+			for h in [0,5,10]:
+				var local:=frame.pos[anchor+h]
+				var at:=t*local
+				probe.from=at+normal*.29
+				probe.to=at-normal*.098
+				var found:=space.intersect_ray(probe)
+				if not found.is_empty() and found.rid==other and found.normal.dot(normal)>.78:
+					lo=lo.min(local)
+					hi=hi.max(local)
+	var extent:=(hi-lo)*.5
+	var span:=Vector2(extent.x if zone<2 else extent.z,extent.x if zone==Zone.ROOF else extent.y)
+	# Convex pieces share edges. A flat barrier can produce several contacts
+	# at a seam, so count the footprint once instead of weighting duplicates.
+	if zone<2:point.x=(lo.x+hi.x)*.5
+	else:point.z=(lo.z+hi.z)*.5
+	if zone!=Zone.ROOF:point.y=(lo.y+hi.y)*.5
 	var axis := inv.basis * normal
 	if impulse < mass*closing*0.92 and closing > 3.0:
+		_pending_rid=other
+		_pending_span=span
 		_pending_point = point
 		_pending_normal = axis
 		_pending_zone = zone
 		_pending_speed = closing
 		_pending_impulse = impulse
 	else:
-		_finish_hit(point,axis,closing,impulse,zone)
+		_finish_hit(point,axis,closing,impulse,zone,span)
 
-func _finish_hit(point: Vector3, normal: Vector3, closing: float, impulse: float, zone: int) -> void:
+func _finish_hit(point: Vector3, normal: Vector3, closing: float, impulse: float, zone: int, span: Vector2) -> void:
 	var speed_in := sqrt(closing * minf(closing,impulse / mass))
 	impact = maxf(impact,clampf((speed_in-1.65)/11.5,0.0,1.0))
 	if speed_in <= 3.0:
 		return
 	var severity := pow(clampf((speed_in-3.0)/39.0,0.0,1.0),1.24)
-	apply_hit(point,normal,severity,zone)
+	apply_hit(point,normal,severity,zone,speed_in,span)
 
-func apply_hit(point: Vector3, normal: Vector3, severity: float, zone: int) -> void:
-	if wrecked or not spec or severity <= 0.0 or zone < 0 or zone >= zones.size():
+func apply_hit(point: Vector3, normal: Vector3, severity: float, zone: int, closing:=0., span:=Vector2(.18,.16)) -> void:
+	if not spec or severity <= 0.0 or zone < 0 or zone >= zones.size():
 		return
 	if not is_finite(severity) or not point.is_finite() or not normal.is_finite():
 		return
@@ -445,6 +525,11 @@ func apply_hit(point: Vector3, normal: Vector3, severity: float, zone: int) -> v
 	point = point.clamp(Vector3(-half.x,0,-half.z),Vector3(half.x,2*half.y,half.z))
 	_impact_lock = 0.12
 	_last_zone = zone
+	var speed_in:=closing if closing>0 else 3.+39.*pow(severity,1./1.24)
+	frame.strike(point,normal,speed_in,zone,span)
+	# The structure still deforms if the inert wreck rolls into another
+	# obstacle. Only the gameplay destruction event is latched.
+	if wrecked:return
 	damage = minf(1.0,damage+severity)
 	if is_equal_approx(damage,1.0):
 		damage = 1.0
@@ -476,18 +561,21 @@ func _suspend(state: PhysicsDirectBodyState3D, t: Transform3D, velocity: Vector3
 	var up := t.basis.y
 	var count := 0
 	var first := -1
-	var com: Vector3 = t.basis * spec.center
+	var com: Vector3 = t.basis * center_of_mass
 	var rest := mass*G*0.25
 	for i in 4:
 		_loads[i] = 0.0
 		normals[i] = Vector3.ZERO
-		offsets[i] = -spec.travel
+		var stroke_limit: float = axles.travel[i]
+		offsets[i] = -stroke_limit
 		if lost_wheels & (1 << i):
 			wheel_slip[i] = 0.0
 			continue
-		var foot := t*_anchors[i]
+		# The spring seat, the wheel centre and the tyre force all move with
+		# this corner of the lattice, including changes in wheelbase and track.
+		var foot: Vector3 = t*(_anchors[i]+axles.shift[i])
 		_ray.from = foot + up * (spec.radius + 0.32)
-		_ray.to = foot - up * spec.travel
+		_ray.to = foot - up * stroke_limit
 		var hit := state.get_space_state().intersect_ray(_ray)
 		if hit.is_empty() or hit.normal.dot(up)<0.28:
 			continue
@@ -499,16 +587,20 @@ func _suspend(state: PhysicsDirectBodyState3D, t: Transform3D, velocity: Vector3
 		if first==-1:
 			first = i
 			surface = SURF.names[patches[i]]
-		var stroke := clampf((contacts[i]-foot).dot(up),-spec.travel,spec.travel)
+		var stroke := clampf((contacts[i]-foot).dot(up),-stroke_limit,stroke_limit)
 		offsets[i] = stroke
 		var travel_speed := (velocity+omega.cross(contacts[i]-t.origin-com)).dot(normals[i])
 		var spring_load: float = rest*(1.0 + spec.center.z/_anchors[i].z)
-		_loads[i] = spring_load + stroke*_spring - travel_speed*_damper
+		var condition: float = axles.health[i]
+		var spring_force := (spring_load+stroke*_spring)*(.48+.52*condition)
+		var damping := travel_speed*_damper*(.23+.77*condition)
+		_loads[i] = spring_force-damping
 		bump = maxf(bump,clampf((-travel_speed-0.85)/6.5,0.0,1.0))
 	for i in 4:
 		if normals[i]==Vector3.ZERO:
 			continue
 		var roll := 0.0 if lost_wheels & (1 << (i^1)) else (offsets[i]-offsets[i^1])*_bar
+		roll *= .2 + .8*minf(axles.health[i],axles.health[i^1])
 		_loads[i] = clampf(_loads[i]+roll,0.0,rest*9.0)
 		state.apply_force(normals[i]*_loads[i],contacts[i]-t.origin)
 	return count
@@ -519,16 +611,19 @@ func _tire(state: PhysicsDirectBodyState3D, i: int, motor: float, dt: float, vel
 	var normal := normals[i]
 	var surface_id := patches[i]
 	var front := i<2
-	var direction := -basis.z
-	if front:
-		direction = direction.rotated(basis.y,-steering)
+	var condition: float = axles.health[i]
+	var rub: float = axles.rub[i]
+	var direction := (-basis.z).rotated(basis.y,axles.yaw(i,steering))
 	direction = direction.slide(normal).normalized()
 	var right := direction.cross(normal)
-	var patch_velocity := velocity + omega.cross(offset - basis*spec.center)
+	var patch_velocity := velocity + omega.cross(offset - basis*center_of_mass)
 	var longitudinal := patch_velocity.dot(direction)
 	var lateral := patch_velocity.dot(right)
 	var angle := atan2(lateral,maxf(4.0,absf(longitudinal)))
+	# Camber thrust falls away at rest so a bent upright cannot drive the car.
+	angle += sin(axles.camber[i])*.075*smoothstep(.25,4.,absf(longitudinal))
 	var mu: float = spec.grip[surface_id] * _grip_scale * lerpf(1.0,SURF.wet_grip[surface_id],wet)
+	mu *= (.63+.37*condition)*(1.-absf(axles.camber[i])*.84)
 	if surface_id>=2:
 		mu *= 1.0 - custom.pressure*0.075
 	var limit := mu * _loads[i]
@@ -539,8 +634,9 @@ func _tire(state: PhysicsDirectBodyState3D, i: int, motor: float, dt: float, vel
 	var excess := maxf(0.0,absf(demand)/maxf(limit,mass*1.1)-1.0)
 	var spinout := clampf(excess*(0.11 if assists.tc else 1.25),0.0,1.0)
 	var stop := brake*mass*G*_brake_g*0.5*(_bias if front else 1.0-_bias)
-	var locked: bool = (handbrake and not front) or (not assists.abs and stop>limit*1.02)
-	if handbrake and not front:
+	var jammed := rub>.94
+	var locked: bool = jammed or (handbrake and not front) or (not assists.abs and stop>limit*1.02)
+	if jammed or (handbrake and not front):
 		stop = limit*1.5
 		demand = 0.0
 	if locked:
@@ -548,6 +644,7 @@ func _tire(state: PhysicsDirectBodyState3D, i: int, motor: float, dt: float, vel
 	elif assists.tc:
 		demand = clampf(demand,-limit*0.945,limit*0.945)
 	var resistance: float = SURF.resistance[surface_id] * _loads[i] * (1.0-custom.pressure*0.12)
+	resistance += _loads[i]*(.053*(1.-condition)+.54*rub)
 	resistance += mass * maxf(0.0,1.0-throttle)*0.115
 	var max_stop := absf(longitudinal)*mass*0.19/dt
 	var force := demand - signf(longitudinal) * minf(stop+resistance,max_stop)

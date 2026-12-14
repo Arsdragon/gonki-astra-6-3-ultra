@@ -41,7 +41,7 @@ def prepare(archive: Path, data: Path) -> None:
                 shutil.copyfileobj(source, target)
 
 
-def validate(exe: Path) -> None:
+def validate_pe(exe: Path) -> None:
     with exe.open('rb') as f:
         if f.read(2) != b'MZ':
             raise SystemExit("Invalid EXE signature")
@@ -49,6 +49,15 @@ def validate(exe: Path) -> None:
         f.seek(struct.unpack('<I', f.read(4))[0])
         if f.read(6) != b'PE\0\0\x64\x86':
             raise SystemExit("Expected an x86-64 PE")
+
+
+def validate(exe: Path) -> None:
+    validate_pe(exe)
+    module = exe.with_name("ridge_lattice.dll")
+    validate_pe(module)
+    if module.read_bytes() != (ROOT / "native" / module.name).read_bytes():
+        raise SystemExit("Exported chassis module differs from the project DLL")
+    print(f"Verified {module.name} ({module.stat().st_size:,} bytes)")
     pck = exe.with_suffix('.pck')
     with pck.open('rb') as f:
         if f.read(4) != b'GDPC':

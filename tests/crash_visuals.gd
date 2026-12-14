@@ -33,7 +33,10 @@ func run() -> void:
 		car.apply_hit(Vector3(-.72,.61,-1.92),Vector3.BACK,.152,0)
 		await frames(2)
 		check(damage.missing("LampFL") and not damage.missing("LampFR") and damage.debris.size()==1,"Near lamp only %d"%i)
-		check(damage.parts.Body.get_active_material(0) is ShaderMaterial and damage.state.dents[0].x<-.6,"Dent %d"%i)
+		damage.sync_frame()
+		var skin=damage.parts.Body.get_active_material(0)
+		var delta:Vector3=car.frame.sample(Vector3(-.72,.61,-car.spec.dimensions.z*.475))
+		check(skin is ShaderMaterial and skin.get_shader_parameter("frame_field") is ImageTexture and delta.z>.005,"Bent front frame %d"%i)
 		var light=damage.state
 		g.Commands.run(g,"damage rear 45")
 		await frames(2)

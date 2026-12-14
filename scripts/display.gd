@@ -184,6 +184,9 @@ func _draw() -> void:
 				txt(59,size.y-78,"ФОТО    /    %.0f°     ФОКУС  %.1f м    /    H  Глубина резкости     [ ]  Фокус     F3  Скрыть     F12  Снимок"%[g.free_cam.fov,g.focus],18,LIME,1)
 				txt(59,size.y-52,"WASD   Движение     Пробел / Ctrl   Вверх / вниз     ПКМ   Взгляд     Колесо   Зум     Shift   Быстрее     P   Выйти",16)
 			else:_hud()
+			if g.inspector.active:
+				var y0:=32. if panel=="photo" else (227. if g.telemetry else (160. if g.fps else 114.))
+				_frame_panel(38,y0)
 			if toast_time>0.:
 				var w:=560.
 				var x:float=(size.x-w)*.5
@@ -250,6 +253,41 @@ func _hud() -> void:
 		keycap(w*.5-202,h-75,"WASD","Ехать",122.)
 		keycap(w*.5-73,h-75,"C","Камера",121.)
 		keycap(w*.5+55,h-75,"Esc","Управление",161.)
+
+func _frame_panel(x:float,y:float) -> void:
+	var lattice=v.frame
+	if lattice==null:return
+	rect(x,y,333,226,GLASS,9)
+	rect(x+16,y+13,34,24,CYAN,4)
+	center(x+16,y+31,34,"F4",15,INK,1)
+	txt(x+62,y+32,"КАРКАС",20,LIGHT,2)
+	txt(x+187,y+31,"%d УЗЛОВ"%lattice.pos.size(),15,DIM,1,129,HORIZONTAL_ALIGNMENT_RIGHT)
+	txt(x+16,y+68,"Макс. смещение",17,LIGHT)
+	txt(x+185,y+69,"%.1f см"%(lattice.peak*100.),25,CYAN,2,130,HORIZONTAL_ALIGNMENT_RIGHT)
+	rect(x+16,y+82,301,1,FAINT)
+	var captions:=["СВЯЗЕЙ","ИЗМЕНЕНО","РАЗОРВАНО"]
+	var counts:=[lattice.links.size()>>1,lattice.yielded,lattice.tears]
+	var hues:=[CYAN,SAND,HOT]
+	for j in 3:
+		var at:=x+16+j*104
+		rect(at,y+96,4,36,hues[j],2)
+		txt(at+11,y+108,captions[j],13,LIGHT,1)
+		txt(at+11,y+132,str(counts[j]),22,hues[j],2)
+	rect(x+16,y+145,301,1,FAINT)
+	txt(x+16,y+166,"СХОЖДЕНИЕ",14,DIM,1)
+	for col in 2:
+		var at:=x+132+col*101
+		center(at,y+166,83,"ЛЕВОЕ" if col==0 else "ПРАВОЕ",13,DIM,1)
+		for row_id in 2:
+			var i:=2*row_id+col
+			var lost:bool=(v.lost_wheels & (1<<i))!=0
+			# Positive values denote toe-in on both sides of the vehicle.
+			var angle:=rad_to_deg(float(v.axles.toe[i]))*(-1. if col==0 else 1.)
+			if absf(angle)<.05:angle=0.
+			var tone:=HOT if lost or absf(angle)>4. else (SAND if absf(angle)>.5 else LIGHT)
+			center(at,y+189+row_id*22,83,"—" if lost else ("%+.1f°"%angle if angle!=0. else "0.0°"),17,tone,1)
+	txt(x+16,y+189,"Передние",16,LIGHT)
+	txt(x+16,y+211,"Задние",16,LIGHT)
 
 func _zone_color(index:int) -> Color:
 	var loss:float=v.zones[index]
@@ -600,7 +638,7 @@ func _information(x:float) -> void:
 			["Пробел   ·   Q / E","Ручник   ·   Понизить / повысить"],
 			["C   ·   ПКМ","Смена камеры   ·   Осмотреться"],
 			["H   ·   J / K / L","Сигнал   ·   Влево / назад / вправо"],
-			["R   ·   Z","Вернуть на дорогу   ·   Перемотать"],
+			["R   ·   Z   ·   F4","На дорогу   ·   Перемотать   ·   Показать каркас"],
 			["F1   ·   F2   ·   M","Гараж   ·   Мир и тесты   ·   Карта"],
 			["N   ·   X","Линия торможения   ·   Отменить заезд / GPS"],
 			["P   ·   F3   ·   F12","Фоторежим   ·   Скрыть HUD   ·   Снимок"],

@@ -7,7 +7,7 @@ const KEYS := {
 	"look_left":[KEY_J], "look_right":[KEY_L], "look_back":[KEY_K], "garage":[KEY_F1,KEY_TAB], "debug_panel":[KEY_F2],
 	"map":[KEY_M],"respawn":[KEY_R],"console":[KEY_QUOTELEFT],"photo":[KEY_P],"rewind":[KEY_Z],
 	"accept":[KEY_ENTER, KEY_KP_ENTER],"back":[KEY_ESCAPE],"prev_tab":[KEY_Q],"next_tab":[KEY_E],
-	"hide_hud":[KEY_F3],"capture":[KEY_F12],"pause":[KEY_ESCAPE],"units":[KEY_U],"fullscreen":[KEY_F11],
+	"hide_hud":[KEY_F3],"xray":[KEY_F4],"capture":[KEY_F12],"pause":[KEY_ESCAPE],"units":[KEY_U],"fullscreen":[KEY_F11],
 	"lower":[KEY_CTRL],"lift":[KEY_SPACE],"fast":[KEY_SHIFT],"cancel_race":[KEY_X],"line":[KEY_N],
 	"focus_near":[KEY_BRACKETLEFT],"focus_far":[KEY_BRACKETRIGHT]
 }
