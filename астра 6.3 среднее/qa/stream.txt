@@ -1,0 +1,6 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+READY 9 routes 35 tiles (-1577.687, 12.15, 1119.162)
+Lap 1: 5712 ms, tiles 42, nodes 1821, static 81.15 MiB
+Lap 2: 5719 ms, tiles 42, nodes 1821, static 81.15 MiB
+Peak tiles 64, nodes 1858, worst synchronous headless load 103.8 ms

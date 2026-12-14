@@ -1,0 +1,7 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+READY 9 routes 35 tiles (-1577.687, 12.15, 1119.162)
+VINE RALLY elapsed 87.1999999999963 last sample 530 passed 12 max offset 2.46003317832947 position (-1151.413, 19.6175, 741.0186)
+RED TRAIL elapsed 70.116666666664 last sample 516 passed 10 max offset 2.46006989479065 position (1317.911, 58.19799, -537.5845)
+FARM RUN elapsed 115.666666666661 last sample 419 passed 9 max offset 19.2201557159424 position (-22.73035, 48.72638, 490.0651)
+TRAILS { "VINE RALLY": 87.1999999999963, "RED TRAIL": 70.116666666664, "FARM RUN": 115.666666666661 }

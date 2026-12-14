@@ -1,0 +1,25 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+READY 9 routes 35 tiles (-1577.687, 12.15, 1119.162)
+Corsa cross-slope displacement -6.3921914100647 roll 67.3801371810668
+wall stop (-3.307534, 120.0, -0.0)
+Pico cross-slope displacement -6.3921914100647 roll 67.3801508414451
+wall stop (-2.450661, 120.0, -0.0)
+Linea cross-slope displacement -6.3921914100647 roll 67.3801235206884
+wall stop (-3.29151, 120.0, -0.0)
+Rook cross-slope displacement -6.3921914100647 roll 67.3801371810668
+wall stop (-3.317295, 120.0, -0.0)
+Vento cross-slope displacement -6.3921914100647 roll 67.3801371810668
+wall stop (-3.302622, 120.0, -0.0)
+Flux cross-slope displacement -6.3921914100647 roll 67.3801371810668
+wall stop (-3.299258, 120.0, -0.0)
+Terra cross-slope displacement -6.3921914100647 roll 67.3801303508776
+wall stop (-3.203775, 120.0, -0.0)
+Atlas cross-slope displacement -6.3921914100647 roll 67.3801371810668
+wall stop (-3.134271, 120.0, -0.0)
+Bison cross-slope displacement -6.3921914100647 roll 67.380144011256
+wall stop (-3.320327, 120.0, -0.0)
+Lido cross-slope displacement -6.3921914100647 roll 67.3801508414451
+wall stop (-2.575107, 120.0, -0.0)
+Real mountain sites 980 deepest contact offset 0.08267005020753 at (685.3991, 174.3941, -1286.689)
+PASS hills

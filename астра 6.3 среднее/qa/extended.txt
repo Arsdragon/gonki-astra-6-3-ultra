@@ -1,0 +1,28 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+READY 9 routes 35 tiles (-1577.687, 12.15, 1119.162)
+PASS wheel ground hits 4 / 4
+PASS route 0 = 1120.5 m
+PASS route 1 = 2689.1 m
+PASS route 2 = 1568.1 m
+PASS route 3 = 1559.9 m
+PASS route 4 = 1944.9 m
+PASS route 5 = 2872.4 m
+PASS route 6 = 1926.2 m
+PASS route 7 = 1521.3 m
+PASS route 8 = 3951.9 m
+PASS garage tuning roundtrip [1, 0, 1, 0, 1, 0, 1, 1, 2, 2, 1]
+PASS rewind distance 36.35
+PASS impact and damage 0.11
+PASS repair
+PASS turn at route end
+PASS traffic 30s: observations 331, turns 3
+PASS compass credit
+PASS Cup grid
+PASS AI progress
+PASS cancel race
+PASS camera modes
+PASS photo freezes car
+PASS handbrake score 26.7
+PASS progress and tuning restored
+FAILURES 0

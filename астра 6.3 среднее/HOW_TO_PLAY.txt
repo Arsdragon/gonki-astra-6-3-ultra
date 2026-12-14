@@ -1,0 +1,86 @@
+VELA COAST  |  2.3  |  Quick start
+
+Extract the archive first. On Windows start VelaCoast.exe. On Linux run
+./VelaCoast.x86_64 (chmod +x first if needed). OpenGL 3.3, x86-64.
+First launch starts on the coast. Subsequent runs restore your last save.
+Try F4 for a lighter renderer. F11 toggles fullscreen.
+
+WASD / arrows   Drive. Hold S to brake then reverse.
+Space           Handbrake and drift
+R / F6          Return to road / repair damage
+Z               Hold to rewind in free roam
+H               Horn
+C               Chase, hood, cockpit, bumper
+Right drag      Look around
+Q / E           Shift down/up when automatic is disabled
+Tab / F1        Garage. Select with up/down or mouse. Left/right changes paint.
+                F cycles paint finish. V changes wheel finish.
+                1 engine, 2 tires, 3 brakes, 4 steering, 5 springs, 6 damping,
+                7 weight reduction, 8 aero, 9 gearing, 0 brake bias.
+                Each press cycles a setting. Enter to drive.
+F2 / Esc        Settings. Select with up/down, change with left/right.
+                Left and right mouse buttons also change options.
+F3              Hide instruments
+F4              Full / Light / Eco. Eco uses a reduced internal resolution.
+F5              Move to the start of Valle Cup against three opponents
+F7              Records, collected compasses and credits
+F8              Route to the nearest uncollected compass
+F9              Cycle Vine Rally, Red Trail and Farm Run start points
+M               Map. Left click sets a destination. Right click clears it.
+P               Photo mode. Move mouse to orbit, wheel adjusts distance.
+                WASD, Q/E move the focus. Shift moves faster. X/V adjusts
+                the lens. B toggles focus blur. R resets the photo camera.
+F12             Save a screenshot. In photo mode the HUD is hidden.
+Backspace       Cancel the active event
+F10 / backtick  Console. Enter a command and press Enter.
+Close window    Save and quit
+
+Drive through a start gate following the road direction. Pass the teal gates
+in order. On Farm Run cut across the fields. The starting arrow on the map
+shows your heading. Gold rings mark collectible compasses.
+For the jump use tp jump and hold W. For a timed lap use the Grand Loop gate.
+Credits are a cumulative score. All cars and upgrades are unlocked.
+
+Console examples
+cars
+car Flux
+car 7
+paint 31badd
+assist abs off
+assist auto on
+weather clear
+weather cloudy
+weather rain
+weather fog
+weather storm
+time 17
+traffic 0.4
+tp coast
+tp valley
+tp alpine
+tp canyon
+tp bridge
+tp sprint
+tp jump
+tp race
+tp rally
+tp trail
+tp farmrun
+gps alpine
+gps clear
+quality light
+repair
+reset
+speed
+fps
+
+Windows storage: %APPDATA%\Godot\app_userdata\Vela Coast
+Linux storage: ~/.local/share/godot/app_userdata/Vela Coast
+The save is shared by the two versions of Vela Coast on the same account.
+Copy coast.save before switching between versions if you want a backup.
+
+2.1 damage zones F / B / L / R represent front, back, left and right. Wheel loss slows you down, smoke starts at 60%, and WRECKED stops the engine. Press F6 to repair or hold Z to rewind during free roam.
+
+2.2. Steep off-road slopes cause sliding, especially in rain. Press R to recover to the road.
+
+2.3. Press J in free drive and hold W to hit the ramp. On natural crests momentum carries the car into the air. AIR shows horizontal distance.

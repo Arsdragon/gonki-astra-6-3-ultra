@@ -1,0 +1,30 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+READY 9 routes 35 tiles (-1577.687, 12.15, 1119.162)
+crest paved=false hz=60 entry=9.0 height=0.00000381469727 distance=0.0 drift=0.0
+crest paved=false hz=60 entry=40.0 height=7.68289852142334 distance=113.547189712524 drift=0.0
+crest paved=false hz=120 entry=9.0 height=0.00026559829712 distance=0.0 drift=0.0
+crest paved=false hz=120 entry=40.0 height=7.60277080535889 distance=112.643843740225 drift=0.0
+crest paved=true hz=60 entry=9.0 height=0.00086063759963 distance=0.0 drift=0.0
+crest paved=true hz=60 entry=40.0 height=9.92922592163086 distance=132.253541707993 drift=0.0
+crest paved=true hz=120 entry=9.0 height=0.00023794381414 distance=0.0 drift=0.0
+crest paved=true hz=120 entry=40.0 height=9.93599605560303 distance=132.302050888538 drift=0.0
+PASS flat paved=false
+PASS flat paved=true
+Corsa J ramp distance 56.4969584941864 clearance 4.46890339660645
+Pico J ramp distance 41.0446960180998 clearance 3.82034764099121
+Linea J ramp distance 40.7291617393494 clearance 3.79557881164551
+Rook J ramp distance 40.6116020679474 clearance 3.79370388793945
+Vento J ramp distance 56.1148162782192 clearance 4.43260464477539
+Flux J ramp distance 61.0525321960449 clearance 4.68644413757324
+Terra J ramp distance 59.6454163789749 clearance 4.6064156036377
+Atlas J ramp distance 49.7563356161118 clearance 4.16541180419922
+Bison J ramp distance 50.4836032092571 clearance 4.16584858703613
+Lido J ramp distance 43.4124867618084 clearance 3.91746411132813
+PASS flight
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+READY 9 routes 35 tiles (-1577.687, 12.15, 1119.162)
+Gameplay jump 56.4826715290546 landed 56.4826715290546 traffic hits 0
+Rewind airborne true at 41.4395479559898
+Replayed landing 56.4826715290546
